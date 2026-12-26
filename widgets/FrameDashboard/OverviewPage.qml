@@ -355,7 +355,7 @@ ColumnLayout {
             }
         }
 
-        // The weather now, today's high and low and the next hours; a click opens the weather tab
+        // The weather now, today's high and low and the next hours. Click for the full forecast.
         RowLayout {
             id: weather
 
@@ -368,7 +368,7 @@ ColumnLayout {
                 cursorShape: Qt.PointingHandCursor
             }
             TapHandler {
-                onTapped: dashboard.currentTab = 3
+                onTapped: dashboard.weatherDetails = true
             }
 
             Image {

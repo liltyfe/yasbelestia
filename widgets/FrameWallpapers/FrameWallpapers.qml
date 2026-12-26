@@ -209,6 +209,8 @@ Item {
         havenRatio = havenRatios.some(r => r.id === filters.ratio) ? filters.ratio : havenRatio
         havenMinimum = havenMinimums.some(m => m.id === filters.minimum) ? filters.minimum : havenMinimum
         analysis = JSON.parse(FileStore.read(analysisFile) || "{}")
+        if ("wallpaperPicker" in bar)
+            bar.wallpaperPicker = picker
         where.run()
         if (source !== "folders")
             listing.run()
@@ -345,6 +347,14 @@ Item {
             library.refresh()
     }
 
+    readonly property bool refreshing: listing.running || library.scanning || saved.scanning
+
+    function refreshLibrary() {
+        if (source !== "folders" && !listing.running)
+            listing.run()
+        refreshLocal()
+    }
+
     // A full Wallhaven picture shrunk to a shown size, kept across restarts in the data folder's cache
     function sharpFile(url: string, size: size): string {
         return dataFile.replace(/[\\/][^\\/]*$/, "/cache/") + url.split("/").pop().replace(/\.\w+$/, "")
@@ -434,7 +444,8 @@ Item {
     }
 
     function toggleFavorite(key: string) {
-        if (key === "" || view === "wallhaven")
+        // The dashboard can favourite a library item even if the picker last showed Wallhaven.
+        if (!items.some(item => item.key === key))
             return
         favorites = favorites.includes(key) ? favorites.filter(f => f !== key) : favorites.concat([key])
         save()
@@ -463,9 +474,7 @@ Item {
         pending = null
         view = "library"
         moved = false
-        if (source !== "folders")
-            listing.run()
-        refreshLocal()
+        refreshLibrary()
         if (monitor !== 0)
             analysis = JSON.parse(FileStore.read(analysisFile) || "{}")
         pickedKey = appliedKey

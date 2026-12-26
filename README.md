@@ -39,7 +39,8 @@ A thin frame around your screen, panels that grow out of it, and colours taken f
 - 🔊 **Status pill** – sound and microphone, network, Bluetooth (hidden without an adapter), battery and
   notifications, each with its own panel.
 - 📊 **Dashboard** – hover the top edge for an overview, media with synced lyrics ([lrclib](https://lrclib.net)),
-  performance graphs with your disks' space and health, and the weather.
+  performance graphs with your disks' space and health, and a wallpaper gallery. Click the weather on the
+  overview for the full forecast, then click Dashboard to go back.
 - 🎛️ **Right edge** – notification toasts, a volume/brightness OSD, a session menu and a utilities panel with a control
   centre like Windows' quick settings (tiles and the battery), updates (Windows, winget, Scoop and the theme),
   power mode and a Pomodoro timer.
@@ -151,6 +152,10 @@ new release, raise the one and add an entry to the other.
 The shortcuts change in the guide's settings, under Shortcuts, where the dashboard can have one too.
 
 ## 🌄 Wallpapers
+
+Open **Wallpapers** in the dashboard to browse the same library as the full picker. Scroll to browse,
+hover to preview a GIF, click to apply a wallpaper or right-click to toggle a favourite. **Shuffle** picks
+another wallpaper from the current list. **Full picker** opens the same controls as `Alt+B`.
 
 The guide's settings pick the source, the folder, the layout (slices, grid, wall or honeycomb) and the transition, both
 also in the picker. Or set

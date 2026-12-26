@@ -125,7 +125,7 @@ Item {
     ]
     // zone: where the panel grows out of the frame in the picture; image: a picture of it in images/
     readonly property var keys: [
-        { key: qsTr("Top edge, middle"), action: qsTr("Dashboard: overview, media, performance, weather"),
+        { key: qsTr("Top edge, middle"), action: qsTr("Dashboard, media, performance and wallpapers"),
           zone: "top", image: "dashboard", hotkey: false },
         { key: qsTr("Top edge, right end"), action: qsTr("Notes and tasks"), zone: "topRight", image: "notes",
           hotkey: false },

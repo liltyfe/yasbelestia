@@ -13,6 +13,8 @@ Bar {
 
     property real frameWidth: 10
     property real cornerRadius: 18
+    // The dashboard and the full picker share one library and monitor target per top bar.
+    property Item wallpaperPicker: null
     // 0 is a plain circular corner; 1 is a fully eased corner, like a squircle, that blends into the edges
     property real smoothing: 1
     // How far the corner's base sits inside the border bars. At fractional display scaling (125%, 150%) each bar

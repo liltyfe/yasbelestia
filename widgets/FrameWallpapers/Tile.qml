@@ -15,7 +15,7 @@ Item {
     property bool isPicked: false
     readonly property string key: item?.key ?? ""
     readonly property string preview: item?.preview ?? ""
-    readonly property bool inHaven: picker.view === "wallhaven"
+    readonly property bool inHaven: item?.kind === "haven"
     readonly property bool applied: inHaven ? picker.appliedKey.includes("wallhaven-" + key) : key !== "" && key === picker.appliedKey
     readonly property bool animated: preview.toLowerCase().endsWith(".gif")
     readonly property Item shownPicture: moving.status === AnimatedImage.Ready ? moving : still

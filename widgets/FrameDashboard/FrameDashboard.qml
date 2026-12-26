@@ -12,9 +12,8 @@ import Yasb.Themes
 import "../../layouts"
 import "../FrameWelcome"
 
-// A dashboard that grows down out of a top bar, like Caelestia's: weather, you, the time, a calendar, CPU, memory and
-// GPU, and what's playing. Resting the pointer on the middle of the bar opens it until the pointer leaves; the hotkey
-// opens it until the hotkey, Escape or a click elsewhere. It takes no room on the bar.
+// A dashboard that grows down out of a top bar: overview, media, performance and wallpapers.
+// Hover over the middle of the bar to show it. The hotkey pins it until another press, Escape or a click outside.
 Item {
     id: dashboard
 
@@ -59,6 +58,8 @@ Item {
     property bool use24Hour: ThemeSettings.use24Hour
     // The tab shown; it stays when the dashboard closes
     property int currentTab: 0
+    // The forecast is a detail view reached from the overview's weather card.
+    property bool weatherDetails: false
     // Whether the media page shows the track's whole length rather than what is left
     property bool mediaShowTotal: false
     // Whether the small player under the top bar's middle shows while the dashboard is closed, kept across restarts
@@ -100,7 +101,7 @@ Item {
         { name: qsTr("Dashboard"), glyph: "dashboard" },
         { name: qsTr("Media"), glyph: "music_note" },
         { name: qsTr("Performance"), glyph: "speed" },
-        { name: qsTr("Weather"), glyph: "partly_cloudy_day" }
+        { name: qsTr("Wallpapers"), glyph: "wallpaper" }
     ]
 
     function gigabytes(bytes: real): string {
@@ -836,7 +837,7 @@ Item {
 
                                 Text {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: tab.modelData.glyph
+                                    text: tab.index === 0 && dashboard.weatherDetails ? "arrow_back" : tab.modelData.glyph
                                     color: tab.tint
                                     font.family: dashboard.iconFont.family
                                     font.pixelSize: 18
@@ -857,7 +858,10 @@ Item {
                             }
 
                             TapHandler {
-                                onTapped: dashboard.currentTab = tab.index
+                                onTapped: {
+                                    dashboard.currentTab = tab.index
+                                    dashboard.weatherDetails = false
+                                }
                             }
                         }
                     }
@@ -906,7 +910,7 @@ Item {
 
                     Layout.preferredWidth: page?.implicitWidth ?? 0
                     Layout.preferredHeight: page?.implicitHeight ?? 0
-                    currentIndex: dashboard.currentTab
+                    currentIndex: dashboard.weatherDetails ? dashboard.tabs.length : dashboard.currentTab
                     transform: Translate {
                         id: slide
                     }
@@ -946,6 +950,9 @@ Item {
                         dashboard: pages.host
                     }
                     PerformancePage {
+                        dashboard: pages.host
+                    }
+                    WallpapersPage {
                         dashboard: pages.host
                     }
                     WeatherPage {
