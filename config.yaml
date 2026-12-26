@@ -44,6 +44,7 @@ bars:
       # Wallpaper sync updates the theme colours. The guide shows on first start and after an update.
       center:
         - FrameDashboard
+        - FrameWindowSwitcher
         - FrameWallpaperSync
         - FrameWallpapers
         - FrameWelcome

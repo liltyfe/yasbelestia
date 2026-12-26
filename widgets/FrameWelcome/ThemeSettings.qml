@@ -102,10 +102,12 @@ QtObject {
     // The theme's global shortcuts, as YASB's Hotkey reads them, such as "alt+shift+u"; "" for none. The guide's
     // settings bring these defaults back
     readonly property var hotkeyDefaults: ({
-        launcherHotkey: "alt+space", wallpapersHotkey: "alt+b", wallpaperEngineHotkey: "alt+w",
+        launcherHotkey: "alt+space", windowSwitcherHotkey: "alt+q",
+        wallpapersHotkey: "alt+b", wallpaperEngineHotkey: "alt+w",
         sessionHotkey: "alt+shift+u", dashboardHotkey: ""
     })
     property string launcherHotkey: hotkeyDefaults.launcherHotkey
+    property string windowSwitcherHotkey: hotkeyDefaults.windowSwitcherHotkey
     property string wallpapersHotkey: hotkeyDefaults.wallpapersHotkey
     property string wallpaperEngineHotkey: hotkeyDefaults.wallpaperEngineHotkey
     property string sessionHotkey: hotkeyDefaults.sessionHotkey
@@ -124,7 +126,7 @@ QtObject {
         // General
         "toastTimeout", "recorder", "obsPassword",
         // Shortcuts
-        "launcherHotkey", "wallpapersHotkey", "wallpaperEngineHotkey", "sessionHotkey", "dashboardHotkey",
+        "launcherHotkey", "windowSwitcherHotkey", "wallpapersHotkey", "wallpaperEngineHotkey", "sessionHotkey", "dashboardHotkey",
         // Remembered, not picked in the guide
         "seenVersion", "resume", "mediaPinned"
     ]

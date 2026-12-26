@@ -67,11 +67,12 @@ Item {
         { glyph: "apps", name: qsTr("Apps & taskbar"), detail: qsTr("App bar, launcher, Windows' taskbar") },
         { glyph: "grid_view", name: qsTr("Workspaces"), detail: qsTr("Windows virtual desktops") },
         { glyph: "tune", name: qsTr("General"), detail: qsTr("Screens, pop-ups, recorder") },
-        { glyph: "keyboard", name: qsTr("Shortcuts"), detail: qsTr("Launcher, wallpapers, session") }
+        { glyph: "keyboard", name: qsTr("Shortcuts"), detail: qsTr("Launcher, windows, wallpapers") }
     ]
     // The theme's shortcuts, each a setting in ThemeSettings
     readonly property var shortcuts: [
         { key: "launcherHotkey", name: qsTr("Launcher"), detail: qsTr("Opens the launcher, as a click on the bottom edge's middle does.") },
+        { key: "windowSwitcherHotkey", name: qsTr("Window switcher"), detail: qsTr("Search open windows and switch with Enter or a click.") },
         { key: "wallpapersHotkey", name: qsTr("Local wallpapers"), detail: qsTr("Shows only pictures from your wallpaper folder.") },
         { key: "wallpaperEngineHotkey", name: qsTr("Wallpaper Engine"), detail: qsTr("Shows only Wallpaper Engine projects.") },
         { key: "sessionHotkey", name: qsTr("Session menu"), detail: qsTr("Lock, sign out, sleep, restart and shut down.") },
@@ -136,6 +137,8 @@ Item {
           zone: "rightBottom", image: "utilities", hotkey: false },
         { key: welcome.keyText(ThemeSettings.launcherHotkey), action: qsTr("Launcher, also a click on the bottom edge's middle"), zone: "bottom",
           image: "launcher", hotkey: true },
+        { key: welcome.keyText(ThemeSettings.windowSwitcherHotkey), action: qsTr("Window switcher"), zone: "top",
+          image: "", glyph: "view_quilt", hotkey: true },
         { key: welcome.keyText(ThemeSettings.wallpapersHotkey), action: qsTr("Local wallpapers"), zone: "top", image: "wallpapers", hotkey: true },
         { key: welcome.keyText(ThemeSettings.wallpaperEngineHotkey), action: qsTr("Wallpaper Engine"), zone: "top", image: "wallpapers", hotkey: true },
         { key: welcome.keyText(ThemeSettings.sessionHotkey), action: qsTr("Session menu"), zone: "right", image: "session", hotkey: true },
@@ -990,7 +993,8 @@ Item {
                                 Glyph {
                                     anchors.centerIn: parent
                                     visible: !panelImage.visible
-                                    text: welcome.keys[welcome.keyIndex].zone === "left" ? "menu" : "power_settings_new"
+                                    text: welcome.keys[welcome.keyIndex].glyph
+                                        ?? (welcome.keys[welcome.keyIndex].zone === "left" ? "menu" : "power_settings_new")
                                     color: welcome.accentColor
                                     font.pixelSize: 64
                                 }

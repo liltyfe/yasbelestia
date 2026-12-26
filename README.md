@@ -47,6 +47,7 @@ A thin frame around your screen, panels that grow out of it, and colours taken f
 - 🔎 **Launcher** – `Alt+Space` or a click on the bottom edge's middle: apps with their icons, `/` files, `=` maths, `>` system
   commands, `?` the web, and `:` the theme's actions (colour scheme, dark or light), under the app bar, with favourites
   you pin and your own icons if you like; the guide's settings show the search, the app bar or both.
+- 🪟 **Window switcher** – press `Alt+Q` for live previews. Type part of a window title or process name to filter the list.
 - 📅 **Agenda** – the clock's calendar keeps your events, with times, repeats, reminders and colours, shows Google's or
   any calendar from its iCal link, imports and exports `.ics` files, and puts a dot on the clock before an event.
 - 📝 **Notes and tasks** – hover the top edge's right end: quick notes to pin or edit in place, and tasks to tick
@@ -145,12 +146,20 @@ new release, raise the one and add an entry to the other.
 | Right edge, middle | Volume and brightness |
 | Right edge, bottom | Utilities |
 | `Alt+Space`, or a click on the bottom edge's middle | Launcher (opening on hover is in the guide's settings) |
+| `Alt+Q` | Search and switch between open windows |
 | `Alt+Shift+U` | Session menu |
 | `Alt+B` | Local pictures on the screen under the pointer |
 | `Alt+W` | Wallpaper Engine projects on the screen under the pointer |
 | Right-click a bar | Bar menu, with the welcome guide and what's new |
 
 The shortcuts change in the guide's settings, under Shortcuts, where the dashboard can have one too.
+
+## 🪟 Window switcher
+
+Press `Alt+Q` and release both keys. The switcher stays open with the previous window selected when available.
+Use `Alt+Q` again, `Tab`, the arrow keys or the mouse wheel to move the selection. Use `Page Up` and `Page Down`
+to browse pages. Press `Enter` or click a preview to switch, or press `Esc` to cancel. Minimized windows show
+their process names in place of live previews. Windows still handles `Alt+Tab`.
 
 ## 🌄 Wallpapers
 
