@@ -113,12 +113,6 @@ Item {
         id: system
     }
 
-    // Only to focus a window when its icon is clicked
-    TaskbarApps {
-        id: apps
-    }
-
-    // Without a window manager
     VirtualDesktops {
         id: desktops
     }
@@ -247,7 +241,7 @@ Item {
                                 asynchronous: true
 
                                 TapHandler {
-                                    onTapped: apps.focus(icon.modelData.hwnd)
+                                    onTapped: here.activate(icon.modelData.hwnd)
                                 }
                             }
                         }
