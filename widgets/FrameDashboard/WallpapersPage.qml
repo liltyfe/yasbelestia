@@ -12,10 +12,20 @@ Rectangle {
     readonly property var picker: dashboard.bar.wallpaperPicker ?? null
     readonly property bool showing: visible && dashboard.services.panel.visible
     readonly property var library: picker?.items ?? []
-    property bool favouritesOnly: false
-    readonly property var entries: favouritesOnly
-        ? library.filter(item => picker.favorites.includes(item.key)) : library
+    property string filter: "all"
+    readonly property var entries: !picker ? []
+        : filter === "local" ? picker.localItems
+        : filter === "engine" ? picker.projects
+        : filter === "favorites" ? library.filter(item => picker.favorites.includes(item.key)) : library
     property Item hoveredTile: null
+
+    Connections {
+        target: page.picker
+        function onEngineModeChanged() {
+            if (!page.picker.engineMode && (page.filter === "engine" || page.filter === "local"))
+                page.filter = "all"
+        }
+    }
 
     implicitWidth: 750
     implicitHeight: 12 + toolbar.implicitHeight + 10 + grid.height + 12
@@ -41,6 +51,7 @@ Rectangle {
 
         required property string glyph
         property string label: ""
+        property string tip: ""
         property bool selected: false
         signal clicked()
 
@@ -51,6 +62,9 @@ Rectangle {
             : hover.hovered ? page.dashboard.trackColor : "transparent"
         opacity: enabled ? 1 : 0.4
         scale: tap.pressed ? 0.94 : 1
+        ToolTip.visible: hover.hovered && tip !== ""
+        ToolTip.text: tip
+        ToolTip.delay: 500
         Behavior on color { ColorAnimation { duration: 140 } }
         Behavior on scale { NumberAnimation { duration: 120 } }
 
@@ -98,15 +112,30 @@ Rectangle {
 
         Chip {
             glyph: "photo_library"
-            label: qsTr("Library · %1").arg(page.library.length)
-            selected: !page.favouritesOnly
-            onClicked: page.favouritesOnly = false
+            label: qsTr("All · %1").arg(page.library.length)
+            selected: page.filter === "all"
+            onClicked: page.filter = "all"
+        }
+        Chip {
+            visible: page.picker?.engineMode ?? false
+            glyph: "folder"
+            label: qsTr("Local · %1").arg(page.picker?.localItems.length ?? 0)
+            selected: page.filter === "local"
+            onClicked: page.filter = "local"
+        }
+        Chip {
+            visible: page.picker?.engineMode ?? false
+            glyph: "motion_photos_on"
+            label: qsTr("Engine · %1").arg(page.picker?.projects.length ?? 0)
+            tip: qsTr("Wallpaper Engine")
+            selected: page.filter === "engine"
+            onClicked: page.filter = "engine"
         }
         Chip {
             glyph: "star"
-            label: qsTr("Favourites")
-            selected: page.favouritesOnly
-            onClicked: page.favouritesOnly = true
+            tip: qsTr("Favourites")
+            selected: page.filter === "favorites"
+            onClicked: page.filter = "favorites"
         }
         Text {
             Layout.fillWidth: true
@@ -121,12 +150,13 @@ Rectangle {
         }
         Chip {
             glyph: "refresh"
+            tip: qsTr("Refresh library")
             enabled: !!page.picker && !page.picker.refreshing
             onClicked: page.picker.refreshLibrary()
         }
         Chip {
             glyph: "shuffle"
-            label: qsTr("Shuffle")
+            tip: qsTr("Shuffle")
             enabled: page.entries.some(item => item.key !== page.picker.appliedKey)
             onClicked: page.shuffle()
         }
@@ -136,7 +166,7 @@ Rectangle {
             enabled: !!page.picker
             onClicked: {
                 page.dashboard.close()
-                page.picker.open()
+                page.picker.openLibrary(page.filter)
             }
         }
     }
@@ -210,7 +240,9 @@ Rectangle {
         visible: page.entries.length === 0
         text: !page.picker ? qsTr("The wallpaper picker is unavailable")
             : page.picker.refreshing ? qsTr("Loading wallpapers…")
-            : page.favouritesOnly ? qsTr("Right-click a wallpaper in Library to add it here")
+            : page.filter === "favorites" ? qsTr("Right-click a wallpaper to add it here")
+            : page.filter === "engine" ? qsTr("No Wallpaper Engine projects found")
+            : page.picker.source === "wallpaperengine" ? qsTr("Choose Automatic in Settings → Colours & wallpaper to include your folder")
             : qsTr("Choose a folder in Settings → Colours & wallpaper")
         color: page.dashboard.secondaryColor
         font.family: page.dashboard.font.family

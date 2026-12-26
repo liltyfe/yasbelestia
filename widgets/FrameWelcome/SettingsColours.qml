@@ -79,12 +79,12 @@ ColumnLayout {
     }
     Setting {
         title: qsTr("Wallpaper source")
-        description: qsTr("Automatic uses Wallpaper Engine when it's installed, your pictures otherwise.")
+        description: qsTr("Automatic combines your chosen folder with Wallpaper Engine when available.")
         key: "wallpaperSource"
         options: [{ id: "auto", name: qsTr("Automatic") }, { id: "folders", name: qsTr("Pictures") }]
             .concat(colours.guide.checks.wallpaperEngine ? [{ id: "wallpaperengine", name: "Wallpaper Engine" }] : [])
     }
-    // The folder of pictures, when they don't come from Wallpaper Engine
+    // Automatic and Pictures both include the selected folder and its subfolders.
     Setting {
         visible: ThemeSettings.wallpaperSource !== "wallpaperengine"
         title: qsTr("Wallpaper folder")

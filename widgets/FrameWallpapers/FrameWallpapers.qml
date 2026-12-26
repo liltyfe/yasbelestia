@@ -26,8 +26,7 @@ Item {
     readonly property Theme theme: bar.theme
 
     property string hotkey: ThemeSettings.wallpapersHotkey
-    // Where the wallpapers come from: "folders" (pictures), "wallpaperengine", or "auto" for Wallpaper Engine when it
-    // is installed and folders otherwise; folders: the folder, none for your Pictures folder. Set in the guide
+    // Automatic combines an explicitly chosen picture folder with Wallpaper Engine when available.
     property string source: ThemeSettings.wallpaperSource
     property list<string> folders: ThemeSettings.wallpaperFolder !== "" ? [ThemeSettings.wallpaperFolder] : []
     property string engine: "C:/Program Files (x86)/Steam/steamapps/common/wallpaper_engine"
@@ -39,17 +38,22 @@ Item {
     // Wallpaper Engine and Windows number screens in the order Qt lists them
     readonly property int monitor: Math.max(0, screenList().findIndex(screen => screen.name === screenName))
     readonly property int screenCount: screenList().length
-    property bool engineFound: false
-    readonly property bool engineMode: source === "wallpaperengine" || (source === "auto" && engineFound)
     property var engineItems: []
+    readonly property bool engineMode: source === "wallpaperengine" || (source === "auto" && engineItems.length > 0)
+    // An empty folders list means the entire Windows Pictures folder. Don't add it to Engine by default.
+    readonly property bool includeFolders: !engineMode || (source === "auto" && folders.length > 0)
     property var selected: ({})
     // [{ title, preview, key, group, kind }]: key is what favourites keep, group the folder it is in, kind "engine",
     // "picture" (a file Windows sets) or "haven"; Wallhaven's also have full, aspect and colour
-    readonly property var items: engineMode
+    readonly property var projects: engineMode
         ? engineItems.map(item => ({ title: item.title, preview: item.preview, key: item.folder, group: "", kind: "engine" }))
-            .concat(saved.images.map(image => ({ title: image.name, preview: image.path, key: image.path, group: "Wallhaven", kind: "picture" })))
-        : library.images.map(image => ({ title: image.name, preview: image.path, key: image.path, kind: "picture",
-            group: image.path.replace(/\\/g, "/").split("/").slice(-2, -1)[0] ?? "" }))
+        : []
+    // The folder scan already includes its Wallhaven subfolder. Read the saved-only list in Engine-only mode.
+    readonly property var localItems: (includeFolders ? library.images : saved.images).map(image => ({
+        title: image.name, preview: image.path, key: image.path, kind: "picture",
+        group: image.path.replace(/\\/g, "/").split("/").slice(-2, -1)[0] ?? ""
+    }))
+    readonly property var items: localItems.concat(projects)
     readonly property var groups: [...new Set(items.map(item => item.group).filter(group => group !== ""))].sort()
 
     // "library" (your wallpapers) or "wallhaven"
@@ -64,9 +68,8 @@ Item {
             : filter === "engine" ? item.kind === "engine" : filter === "local" ? item.kind === "picture" : item.group === filter))
             && (colourFilter === "" || colourOf(item) === colourFilter)
             && item.title.toLowerCase().includes(query.trim().toLowerCase()))
-    // With Wallpaper Engine, a saved picture when Windows shows one on this screen (Wallpaper Engine closed there)
-    readonly property string appliedKey: engineMode ? (saved.images[savedIndex]?.path ?? selected["Monitor" + monitor] ?? "")
-        : (library.images[appliedIndex]?.path ?? "")
+    readonly property string appliedKey: localItems[includeFolders ? appliedIndex : savedIndex]?.key
+        ?? (engineMode ? selected["Monitor" + monitor] ?? "" : "")
     property int appliedIndex: -1
     property int savedIndex: -1
     // Where Wallhaven pictures are saved, from wallpaper-files.ps1
@@ -212,12 +215,31 @@ Item {
         if ("wallpaperPicker" in bar)
             bar.wallpaperPicker = picker
         where.run()
-        if (source !== "folders")
-            listing.run()
-        else
-            library.refresh()
+        refreshLibrary()
     }
     Component.onDestruction: overlay.hide()
+
+    Connections {
+        target: ThemeSettings
+        function onWallpaperSourceChanged() {
+            picker.filter = "all"
+            Qt.callLater(() => picker.refreshLibrary())
+        }
+        function onWallpaperFolderChanged() {
+            picker.filter = "all"
+            Qt.callLater(() => {
+                where.run()
+                if (picker.includeFolders)
+                    picker.refreshLocal()
+            })
+        }
+    }
+
+    onEngineModeChanged: {
+        // A folder chip or the Engine chip can disappear when a scan changes the available sources.
+        if (filter !== "favorites")
+            filter = "all"
+    }
 
     onPickedKeyChanged: {
         confirmDelete = ""
@@ -341,10 +363,10 @@ Item {
     }
 
     function refreshLocal() {
-        if (engineMode)
-            saved.refresh()
-        else
+        if (includeFolders)
             library.refresh()
+        else if (savedFolder !== "")
+            saved.refresh()
     }
 
     readonly property bool refreshing: listing.running || library.scanning || saved.scanning
@@ -352,7 +374,9 @@ Item {
     function refreshLibrary() {
         if (source !== "folders" && !listing.running)
             listing.run()
-        refreshLocal()
+        // With no chosen folder, wait for the project list before deciding which library to scan.
+        if (folders.length > 0 || source !== "auto")
+            refreshLocal()
     }
 
     // A full Wallhaven picture shrunk to a shown size, kept across restarts in the data folder's cache
@@ -433,8 +457,7 @@ Item {
     }
 
     function savedFile(id: string): string {
-        return saved.images.find(image => image.name === "wallhaven-" + id)?.path
-            ?? library.images.find(image => image.name === "wallhaven-" + id)?.path ?? ""
+        return localItems.find(item => item.title === "wallhaven-" + id)?.key ?? ""
     }
 
     function save() {
@@ -467,6 +490,15 @@ Item {
             close()
         else
             open()
+    }
+
+    // Enter the full picker with the same subset as the dashboard. Alt+B keeps its own search.
+    function openLibrary(subset: string) {
+        filter = subset
+        query = ""
+        colourFilter = ""
+        search.text = ""
+        open()
     }
 
     function open() {
@@ -698,8 +730,13 @@ Item {
         } else if (item.kind === "picture") {
             setPicture(item.preview)
         } else {
-            savedIndex = -1
             const project = engineItems.find(e => e.folder === item.key)?.project ?? ""
+            if (project === "")
+                return
+            if (targetMonitors().includes(monitor)) {
+                appliedIndex = -1
+                savedIndex = -1
+            }
             runEngine(setter, ["-control", "openWallpaper", "-file", project], false)
             if (coversMain)
                 recolour(item.preview)
@@ -820,13 +857,13 @@ Item {
         onImagesChanged: picker.appliedIndex = currentIndex(picker.screenName)
     }
 
-    // The saved Wallhaven pictures, read apart only with Wallpaper Engine (the library has them otherwise)
+    // Engine-only mode still shows downloads without exposing the rest of the Pictures folder.
     WallpaperLibrary {
         id: saved
 
-        folders: picker.engineMode && picker.savedFolder !== "" ? [picker.savedFolder] : []
-        onCurrentChanged: picker.savedIndex = picker.engineMode ? currentIndex(picker.screenName) : -1
-        onImagesChanged: picker.savedIndex = picker.engineMode ? currentIndex(picker.screenName) : -1
+        folders: !picker.includeFolders && picker.savedFolder !== "" ? [picker.savedFolder] : []
+        onCurrentChanged: picker.savedIndex = picker.includeFolders ? -1 : currentIndex(picker.screenName)
+        onImagesChanged: picker.savedIndex = picker.includeFolders ? -1 : currentIndex(picker.screenName)
     }
 
     ListModel {
@@ -839,7 +876,8 @@ Item {
         command: picker.filesCommand(["-Folder", ThemeSettings.wallpaperFolder, "-Where"])
         onFinished: {
             picker.savedFolder = String(output).trim().split(/\r?\n/).pop()
-            Qt.callLater(() => picker.refreshLocal())
+            if (!picker.includeFolders)
+                Qt.callLater(() => picker.refreshLocal())
         }
         onFailed: console.warn("Finding the Wallhaven folder failed:", error)
     }
@@ -853,10 +891,9 @@ Item {
             try {
                 const result = JSON.parse(String(output).replace(/^\ufeff/, ""))
                 picker.engineItems = result.items ?? []
-                picker.engineFound = picker.engineItems.length > 0
                 picker.selected = result.selected ?? {}
-                if (!picker.engineFound)
-                    library.refresh()
+                if (picker.source === "auto" && picker.folders.length === 0)
+                    picker.refreshLocal()
                 // Opened before the list came: go to what the screen shows, unless you already moved
                 if (overlay.visible && !picker.moved && picker.view === "library") {
                     picker.pickedKey = picker.appliedKey
@@ -866,7 +903,11 @@ Item {
                 console.warn("Reading Wallpaper Engine's wallpapers failed:", error)
             }
         }
-        onFailed: console.warn("Listing Wallpaper Engine's wallpapers failed:", error)
+        onFailed: {
+            console.warn("Listing Wallpaper Engine's wallpapers failed:", error)
+            if (picker.source === "auto" && picker.folders.length === 0)
+                picker.refreshLocal()
+        }
     }
 
     Process {

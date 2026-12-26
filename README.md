@@ -153,9 +153,15 @@ The shortcuts change in the guide's settings, under Shortcuts, where the dashboa
 
 ## 🌄 Wallpapers
 
-Open **Wallpapers** in the dashboard to browse the same library as the full picker. Scroll to browse,
-hover to preview a GIF, click to apply a wallpaper or right-click to toggle a favourite. **Shuffle** picks
-another wallpaper from the current list. **Full picker** opens the same controls as `Alt+B`.
+Open **Wallpapers** in the dashboard or press `Alt+B` for the full picker. To use both sources, select
+**Automatic** in **Colours & wallpaper** and choose a wallpaper folder. **All** shows pictures from that
+folder and its subfolders first, followed by Wallpaper Engine projects. **Local** and **Engine** filter
+the library, and the star shows favourites from both sources.
+
+In the dashboard, scroll to browse, hover to preview a GIF, click to apply a wallpaper or right-click to
+toggle a favourite. **Shuffle** picks another wallpaper from the current list. **Full picker** carries the
+current filter over. Applying a local picture closes the Engine wallpaper on the targeted screens. Selecting
+an Engine project starts it again.
 
 The guide's settings pick the source, the folder, the layout (slices, grid, wall or honeycomb) and the transition, both
 also in the picker. Or set
@@ -163,7 +169,7 @@ also in the picker. Or set
 
 | `source` | Shows |
 |---|---|
-| `auto` (default) | Wallpaper Engine when it is installed, folders otherwise |
+| `auto` (default) | The selected folder plus Wallpaper Engine when available. With no folder chosen, Windows Pictures is used only if no Engine projects are found. |
 | `folders` | Pictures in `folders` (your Pictures folder when empty) |
 | `wallpaperengine` | The Wallpaper Engine playlist named in `playlist` (`YASB`; every wallpaper until it exists) |
 
