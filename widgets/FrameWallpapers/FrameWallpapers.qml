@@ -26,6 +26,7 @@ Item {
     readonly property Theme theme: bar.theme
 
     property string hotkey: ThemeSettings.wallpapersHotkey
+    property string engineHotkey: ThemeSettings.wallpaperEngineHotkey
     // Automatic combines an explicitly chosen picture folder with Wallpaper Engine when available.
     property string source: ThemeSettings.wallpaperSource
     property list<string> folders: ThemeSettings.wallpaperFolder !== "" ? [ThemeSettings.wallpaperFolder] : []
@@ -56,6 +57,12 @@ Item {
     readonly property var items: localItems.concat(projects)
     readonly property var groups: [...new Set(items.map(item => item.group).filter(group => group !== ""))].sort()
 
+    // A shortcut restricts the whole picker. The dashboard still has access to both libraries.
+    property string libraryScope: "all"
+    function itemsFor(scope: string): var {
+        return scope === "local" ? localItems : scope === "engine" ? projects : items
+    }
+
     // "library" (your wallpapers) or "wallhaven"
     property string view: "library"
     // library: "all", "favorites", "engine" or "local" (with Wallpaper Engine) or a folder's name, and the search
@@ -64,7 +71,7 @@ Item {
     // A main colour to show only, "" for any
     property string colourFilter: ""
     readonly property var shown: view === "wallhaven" ? haven
-        : items.filter(item => (filter === "all" || (filter === "favorites" ? favorites.includes(item.key)
+        : itemsFor(libraryScope).filter(item => (filter === "all" || (filter === "favorites" ? favorites.includes(item.key)
             : filter === "engine" ? item.kind === "engine" : filter === "local" ? item.kind === "picture" : item.group === filter))
             && (colourFilter === "" || colourOf(item) === colourFilter)
             && item.title.toLowerCase().includes(query.trim().toLowerCase()))
@@ -132,6 +139,7 @@ Item {
     property var favorites: []
     // Minutes between shuffles, 0 for none; only the main screen's bar shuffles
     property int shuffleMinutes: 0
+    property string shuffleScope: "all"
     readonly property list<int> shuffleChoices: [0, 15, 30, 60]
     // "all" screens, this "screen", or one screen by its number in screenList()
     property string target: "all"
@@ -204,6 +212,7 @@ Item {
         const kept = JSON.parse(FileStore.read(dataFile) || "{}")
         favorites = kept.favorites ?? []
         shuffleMinutes = kept.shuffleMinutes ?? 0
+        shuffleScope = kept.shuffleScope ?? "all"
         target = kept.target ?? "all"
         const filters = kept.wallhaven ?? {}
         havenCategories = /^[01]{3}$/.test(filters.categories) && filters.categories !== "000" ? filters.categories : havenCategories
@@ -372,10 +381,14 @@ Item {
     readonly property bool refreshing: listing.running || library.scanning || saved.scanning
 
     function refreshLibrary() {
-        if (source !== "folders" && !listing.running)
+        refreshSources("all")
+    }
+
+    function refreshSources(scope: string) {
+        if (scope !== "local" && source !== "folders" && !listing.running)
             listing.run()
         // With no chosen folder, wait for the project list before deciding which library to scan.
-        if (folders.length > 0 || source !== "auto")
+        if (scope === "local" || (scope === "all" && (folders.length > 0 || source !== "auto")))
             refreshLocal()
     }
 
@@ -461,7 +474,7 @@ Item {
     }
 
     function save() {
-        FileStore.write(dataFile, JSON.stringify({ favorites: favorites, shuffleMinutes: shuffleMinutes, target: target,
+        FileStore.write(dataFile, JSON.stringify({ favorites: favorites, shuffleMinutes: shuffleMinutes, shuffleScope: shuffleScope, target: target,
             wallhaven: { categories: havenCategories, sorting: havenSorting, range: havenRange, ratio: havenRatio, minimum: havenMinimum } },
             null, 2))
     }
@@ -485,37 +498,45 @@ Item {
         analyser.run()
     }
 
-    function toggle() {
-        if (overlay.visible && !exit.running)
+    function toggle(scope: string) {
+        if (overlay.visible && !exit.running && libraryScope === scope)
             close()
         else
-            open()
+            open(scope, "all")
     }
 
-    // Enter the full picker with the same subset as the dashboard. Alt+B keeps its own search.
+    // The dashboard filter is the initial selection, not a restriction on the full picker.
     function openLibrary(subset: string) {
+        open("all", subset)
+    }
+
+    function open(scope: string, subset: string) {
+        exit.stop()
+        pending = null
+        renaming = false
+        confirmDelete = ""
+        view = "library"
+        libraryScope = scope
         filter = subset
         query = ""
         colourFilter = ""
         search.text = ""
-        open()
-    }
-
-    function open() {
-        exit.stop()
-        pending = null
-        view = "library"
         moved = false
-        refreshLibrary()
+        lastIndex = 0
+        refreshSources(scope)
         if (monitor !== 0)
             analysis = JSON.parse(FileStore.read(analysisFile) || "{}")
-        pickedKey = appliedKey
+        selectCurrent()
         overlay.place()
         overlay.show()
         overlay.raise()
         overlay.requestActivate()
         keys.forceActiveFocus()
         enter.restart()
+    }
+
+    function selectCurrent() {
+        pickedKey = shown.find(item => item.key === appliedKey)?.key ?? shown[0]?.key ?? ""
         Qt.callLater(() => picker.sync(true))
     }
 
@@ -617,7 +638,7 @@ Item {
             step(shown.length)
         else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
             apply(picked)
-        else if (event.key === Qt.Key_F)
+        else if (event.key === Qt.Key_F && picked)
             toggleFavorite(pickedKey)
         else if (event.key === Qt.Key_F2)
             startRename()
@@ -802,9 +823,12 @@ Item {
         recolourer.run()
     }
 
-    // Favourites when there are any, every wallpaper otherwise, never the one shown
-    function shuffle() {
-        const pool = items.filter(item => (favorites.length === 0 || favorites.includes(item.key)) && item.key !== appliedKey)
+    // Only favourites in this source can take priority. Other sources cannot affect the draw.
+    function shuffle(scope: string) {
+        const candidates = overlay.visible && view === "library" ? shown : itemsFor(scope)
+        const others = candidates.filter(item => item.key !== appliedKey)
+        const starred = others.filter(item => favorites.includes(item.key))
+        const pool = starred.length ? starred : others
         if (pool.length === 0)
             return
         const item = pool[Math.floor(Math.random() * pool.length)]
@@ -815,16 +839,27 @@ Item {
     }
 
     Hotkey {
+        id: localShortcut
         keys: picker.hotkey
         screen: "cursor"
-        onActivated: picker.toggle()
+        onActivated: picker.toggle("local")
+    }
+
+    Hotkey {
+        id: engineShortcut
+        keys: picker.engineHotkey
+        screen: "cursor"
+        onActivated: picker.toggle("engine")
     }
 
     Timer {
         interval: Math.max(1, picker.shuffleMinutes) * 60000
         running: picker.shuffleMinutes > 0 && picker.monitor === 0
         repeat: true
-        onTriggered: picker.shuffle()
+        onTriggered: {
+            if (!overlay.visible)
+                picker.shuffle(picker.shuffleScope)
+        }
     }
 
     Timer {
@@ -895,10 +930,8 @@ Item {
                 if (picker.source === "auto" && picker.folders.length === 0)
                     picker.refreshLocal()
                 // Opened before the list came: go to what the screen shows, unless you already moved
-                if (overlay.visible && !picker.moved && picker.view === "library") {
-                    picker.pickedKey = picker.appliedKey
-                    Qt.callLater(() => picker.sync(true))
-                }
+                if (overlay.visible && !picker.moved && picker.view === "library" && picker.libraryScope !== "local")
+                    picker.selectCurrent()
             } catch (error) {
                 console.warn("Reading Wallpaper Engine's wallpapers failed:", error)
             }
@@ -1002,6 +1035,8 @@ Item {
         text: picker.havenError !== "" && picker.view === "wallhaven" ? picker.havenError
             : picker.view === "wallhaven" ? (picker.havenLoading ? qsTr("Searching Wallhaven…") : qsTr("Nothing found"))
             : picker.filter === "favorites" && picker.query === "" && picker.colourFilter === "" ? qsTr("No favourites yet: F or a right-click marks one")
+            : picker.libraryScope === "engine" && !picker.projects.length ? qsTr("No Wallpaper Engine projects found")
+            : picker.libraryScope === "local" && !picker.localItems.length ? qsTr("Choose a folder in Settings → Colours & wallpaper")
             : qsTr("Nothing matches")
         color: picker.secondaryColor
         font.family: picker.nameFont.family
@@ -1501,7 +1536,8 @@ Item {
 
                         Chip {
                             visible: picker.view === "library"
-                            text: qsTr("All")
+                            text: picker.libraryScope === "local" ? qsTr("Local")
+                                : picker.libraryScope === "engine" ? qsTr("Engine") : qsTr("All")
                             on: picker.filter === "all"
                             onClicked: picker.filter = "all"
                         }
@@ -1513,21 +1549,21 @@ Item {
                             onClicked: picker.filter = "favorites"
                         }
                         Chip {
-                            visible: picker.view === "library" && picker.engineMode
+                            visible: picker.view === "library" && picker.libraryScope === "all" && picker.engineMode
                             text: qsTr("Engine")
                             tip: qsTr("Wallpaper Engine's wallpapers")
                             on: picker.filter === "engine"
                             onClicked: picker.filter = "engine"
                         }
                         Chip {
-                            visible: picker.view === "library" && picker.engineMode
+                            visible: picker.view === "library" && picker.libraryScope === "all" && picker.engineMode
                             text: qsTr("Local")
                             tip: qsTr("Your picture files, with the ones saved from Wallhaven")
                             on: picker.filter === "local"
                             onClicked: picker.filter = "local"
                         }
                         Repeater {
-                            model: picker.view === "library" && !picker.engineMode && picker.groups.length > 1 ? picker.groups : []
+                            model: picker.view === "library" && picker.libraryScope !== "engine" && !picker.engineMode && picker.groups.length > 1 ? picker.groups : []
 
                             delegate: Chip {
                                 required property string modelData
@@ -1758,6 +1794,7 @@ Item {
                             onClicked: picker.remove()
                         }
                         Chip {
+                            visible: picker.libraryScope === "all"
                             glyph: "public"
                             tip: picker.view === "wallhaven" ? qsTr("Back to your wallpapers") : qsTr("Wallhaven")
                             on: picker.view === "wallhaven"
@@ -1774,7 +1811,7 @@ Item {
                         Chip {
                             glyph: "shuffle"
                             tip: qsTr("A random one, from the favourites when there are any")
-                            onClicked: picker.shuffle()
+                            onClicked: picker.shuffle(picker.libraryScope)
                         }
                         // Cycles through the shuffle timer's choices
                         Chip {
@@ -1785,6 +1822,7 @@ Item {
                             onClicked: {
                                 const i = picker.shuffleChoices.indexOf(picker.shuffleMinutes)
                                 picker.shuffleMinutes = picker.shuffleChoices[(i + 1) % picker.shuffleChoices.length]
+                                picker.shuffleScope = picker.libraryScope
                                 picker.save()
                             }
                         }

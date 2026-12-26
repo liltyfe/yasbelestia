@@ -72,7 +72,8 @@ Item {
     // The theme's shortcuts, each a setting in ThemeSettings
     readonly property var shortcuts: [
         { key: "launcherHotkey", name: qsTr("Launcher"), detail: qsTr("Opens the launcher, as a click on the bottom edge's middle does.") },
-        { key: "wallpapersHotkey", name: qsTr("Wallpapers"), detail: qsTr("Opens the wallpaper picker on the screen under the pointer.") },
+        { key: "wallpapersHotkey", name: qsTr("Local wallpapers"), detail: qsTr("Shows only pictures from your wallpaper folder.") },
+        { key: "wallpaperEngineHotkey", name: qsTr("Wallpaper Engine"), detail: qsTr("Shows only Wallpaper Engine projects.") },
         { key: "sessionHotkey", name: qsTr("Session menu"), detail: qsTr("Lock, sign out, sleep, restart and shut down.") },
         { key: "dashboardHotkey", name: qsTr("Dashboard"), detail: qsTr("Opens the dashboard until the shortcut, Escape or a click elsewhere.") }
     ]
@@ -135,8 +136,8 @@ Item {
           zone: "rightBottom", image: "utilities", hotkey: false },
         { key: welcome.keyText(ThemeSettings.launcherHotkey), action: qsTr("Launcher, also a click on the bottom edge's middle"), zone: "bottom",
           image: "launcher", hotkey: true },
-        { key: welcome.keyText(ThemeSettings.wallpapersHotkey), action: qsTr("Wallpapers, on the screen under the pointer"), zone: "top", image: "wallpapers",
-          hotkey: true },
+        { key: welcome.keyText(ThemeSettings.wallpapersHotkey), action: qsTr("Local wallpapers"), zone: "top", image: "wallpapers", hotkey: true },
+        { key: welcome.keyText(ThemeSettings.wallpaperEngineHotkey), action: qsTr("Wallpaper Engine"), zone: "top", image: "wallpapers", hotkey: true },
         { key: welcome.keyText(ThemeSettings.sessionHotkey), action: qsTr("Session menu"), zone: "right", image: "session", hotkey: true },
         { key: qsTr("Right-click a bar"), action: qsTr("Bar menu, with this guide"), zone: "left", image: "menu",
           hotkey: false }

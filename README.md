@@ -146,14 +146,19 @@ new release, raise the one and add an entry to the other.
 | Right edge, bottom | Utilities |
 | `Alt+Space`, or a click on the bottom edge's middle | Launcher (opening on hover is in the guide's settings) |
 | `Alt+Shift+U` | Session menu |
-| `Alt+B` | Wallpaper picker, on the screen under the pointer |
+| `Alt+B` | Local pictures on the screen under the pointer |
+| `Alt+W` | Wallpaper Engine projects on the screen under the pointer |
 | Right-click a bar | Bar menu, with the welcome guide and what's new |
 
 The shortcuts change in the guide's settings, under Shortcuts, where the dashboard can have one too.
 
 ## 🌄 Wallpapers
 
-Open **Wallpapers** in the dashboard or press `Alt+B` for the full picker. To use both sources, select
+Press `Alt+B` for local pictures or `Alt+W` for Wallpaper Engine projects. Press the same shortcut again to
+close the picker, or the other one to switch sources. Search, favourites and shuffle stay within that source.
+The shuffle timer remembers the source in which you set it.
+
+Open **Wallpapers** in the dashboard for the combined library. To use both sources, select
 **Automatic** in **Colours & wallpaper** and choose a wallpaper folder. **All** shows pictures from that
 folder and its subfolders first, followed by Wallpaper Engine projects. **Local** and **Engine** filter
 the library, and the star shows favourites from both sources.
@@ -174,9 +179,9 @@ also in the picker. Or set
 | `wallpaperengine` | The Wallpaper Engine playlist named in `playlist` (`YASB`; every wallpaper until it exists) |
 
 Arrows or the wheel move, Enter or a click on the picked one sets it, F or a right-click makes it a favourite, F2
-renames and Delete (twice) moves your own picture files to the Recycle Bin. The globe searches Wallhaven (safe for
-work only), with filters for category, sorting, ratio and smallest size under the tune button; a picture you set or save
-goes to a `Wallhaven` folder in the wallpaper folder.
+renames and Delete (twice) moves your own picture files to the Recycle Bin. In the dashboard's **Full picker**,
+the globe searches Wallhaven (safe for work only). Use the tune button to filter by category, sorting,
+ratio and minimum size. Pictures you set or save go to a `Wallhaven` subfolder in your wallpaper folder.
 
 ## 🌡️ Sensors
 

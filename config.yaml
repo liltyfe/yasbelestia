@@ -39,9 +39,9 @@ bars:
     hide_on_fullscreen: true
     reserve_space: true
     widgets:
-      # These take no room: hovering this bar's middle grows the dashboard down out of it; the wallpaper sync
-      # recolours the theme when the wallpaper changes; Alt+B grows the wallpaper picker on the screen under the pointer;
-      # the welcome guide shows on the first start and the notes of each new version after an update
+      # Hover over the middle for the dashboard and its combined wallpaper library.
+      # Alt+B opens local pictures and Alt+W opens Wallpaper Engine on the screen under the pointer.
+      # Wallpaper sync updates the theme colours. The guide shows on first start and after an update.
       center:
         - FrameDashboard
         - FrameWallpaperSync
