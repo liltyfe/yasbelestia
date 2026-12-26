@@ -8,6 +8,11 @@
 
 A thin frame around your screen, panels that grow out of it, and colours taken from your wallpaper.
 
+> **Windows virtual desktop fork**
+> This branch uses native Windows desktops and keeps Matugen changes inside the theme. It omits tiling manager controls, Claude usage and the in-place theme updater. The documentation below describes the upstream project.
+>
+> To run this checkout with YASB 3, set `YASB_CONFIG_HOME` to its root. Before the first launch, run `.\matugen\apply.ps1` in PowerShell with Matugen installed, or copy `themes/matugen.qml` to `themes/Wallpaper.qml` for neutral colours. The generated palette stays local.
+
 [![YASB](https://img.shields.io/badge/YASB-3.0%20alpha-8aadf4?style=for-the-badge&logo=qt&logoColor=white)](https://github.com/amnweb/yasb)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=for-the-badge&logo=windows11&logoColor=white)](https://www.microsoft.com/windows)
 [![komorebi](https://img.shields.io/badge/komorebi-tiling-a6da95?style=for-the-badge)](https://github.com/LGUG2Z/komorebi)

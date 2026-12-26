@@ -20,7 +20,6 @@ ColumnLayout {
     readonly property var power: dashboard.services.power
     readonly property var user: dashboard.services.user
     readonly property var player: dashboard.services.player
-    readonly property var claudeUsage: dashboard.services.claudeUsage
     readonly property var monitors: dashboard.services.monitors
     // Changes once a minute, for what only needs the minute
     readonly property real minute: Math.floor(dashboard.now.getTime() / 60000)

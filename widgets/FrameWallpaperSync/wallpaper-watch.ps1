@@ -86,6 +86,8 @@ $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Control Panel\Desktop
 # 4: a value was set; 0x10000000: the notice outlives the thread that asked
 $arm = { [void][Native]::RegNotifyChangeKeyValue($key.Handle.DangerousGetHandle(), $false, 0x10000004,
         $changed.SafeWaitHandle.DangerousGetHandle(), $true) }
+# The welcome settings may not have been saved yet on a first launch.
+[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Out))
 $last = $null
 $woke = 0
 while ($true) {
@@ -94,9 +96,13 @@ while ($true) {
         $now = ''
         try { $now = [MainWallpaper]::Get() } catch {}
         if (-not $now -or -not (Test-Path -LiteralPath $now)) { $now = [string]$key.GetValue('WallPaper') }
-        if ($now -ne $last) {
-            $last = $now
-            try { [IO.File]::WriteAllText($Out, $now) } catch {}
+        if ($now -ne $last -or -not [IO.File]::Exists($Out)) {
+            try {
+                [IO.File]::WriteAllText($Out, $now)
+                $last = $now
+            } catch {
+                Write-Warning "Wallpaper state could not be saved: $($_.Exception.Message)"
+            }
         }
         [GC]::Collect()
         [void][Native]::EmptyWorkingSet([Diagnostics.Process]::GetCurrentProcess().Handle)

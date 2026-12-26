@@ -51,8 +51,6 @@ QtObject {
     property bool hideEmptyWorkspaces: false
     // Windows' virtual desktops as the workspaces while no window manager runs
     property bool virtualDesktops: true
-    // What komorebi starts and stops with: whkd, masir, bar
-    property var komorebiWith: ["whkd"]
     // The launcher also opens when the pointer rests on the bottom edge's middle
     property bool launcherOnHover: false
     // Optional media widget on the bar
@@ -88,7 +86,7 @@ QtObject {
         // Apps & taskbar
         "appBar", "appBarFavorites", "appBarOpen", "bottomPanel", "launcherOnHover", "mediaWidget", "hideTaskbar", "favorites",
         // Workspaces
-        "workspaceIcons", "hideEmptyWorkspaces", "virtualDesktops", "komorebiWith",
+        "workspaceIcons", "hideEmptyWorkspaces", "virtualDesktops",
         // General
         "toastTimeout", "recorder", "obsPassword",
         // Shortcuts

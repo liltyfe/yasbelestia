@@ -29,7 +29,7 @@ Item {
     // metric or imperial
     property string units: ThemeSettings.units
     // The window manager running, found each time the dashboard opens
-    property string windowManager: ""
+    property string windowManager: qsTr("Windows virtual desktops")
     // The curves where the panel meets the bar, its bottom corners and the space around its contents
     property real fillet: 18
     property real cornerRadius: 24
@@ -94,7 +94,7 @@ Item {
         sourceComponent: WindowList {}
     }
     // What the pages read beside the dashboard's own properties
-    readonly property var services: ({ forecast, power, user, player, claudeUsage, monitors, panel })
+    readonly property var services: ({ forecast, power, user, player, monitors, panel })
 
     readonly property var tabs: [
         { name: qsTr("Dashboard"), glyph: "dashboard" },
@@ -162,11 +162,9 @@ Item {
         panel.framesUntilHidden = 0
         now = new Date()
         power.refresh()
-        windowManagerCheck.run()
         sensorsInstalled = FileStore.exists(sensorsFile)
         if (cpuName === "")
             cpuNameCheck.run()
-        claudeUsage.run()
         fetchLyrics()
         panel.place()
         panel.show()
@@ -439,17 +437,7 @@ Item {
         onTriggered: dashboard.playhead = dashboard.estimate()
     }
 
-    // Claude's plan limits from Claude Code's sign-in, through the amnweb.claudeusage addon's script, claude-usage.ps1 (it asks
-    // api.anthropic.com and caches the answer), read every 5 minutes while the dashboard shows
-    readonly property string claudeScript: decodeURIComponent(Qt.resolvedUrl("claude-usage.ps1")
-        .toString().replace(/^file:\/\/\/(?=[A-Za-z]:)/, "").replace(/^file:/, ""))
-    readonly property var claudeLimits: (claudeUsage.data?.limits ?? []).map(limit => ({
-        name: limit.kind === "session" ? qsTr("5 hours") : limit.kind === "weekly_all" ? qsTr("7 days")
-            : limit.scope || String(limit.kind ?? "").replace(/_/g, " "),
-        // Reset since the last check: how much is used now isn't known yet
-        percent: limit.resetsAt > 0 && limit.resetsAt <= now.getTime() ? 0 : limit.percent ?? 0,
-        resetsAt: limit.resetsAt ?? 0
-    }))
+    readonly property var claudeLimits: []
 
     function resetText(resetsAt: real): string {
         if (!resetsAt)
@@ -470,30 +458,9 @@ Item {
         onFinished: dashboard.cpuName = output.trim()
     }
 
-    Process {
-        id: windowManagerCheck
-
-        command: ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-            "(Get-Process komorebi, glazewm, leopardwm -ErrorAction SilentlyContinue | Select-Object -First 1).Name"]
-        onFinished: dashboard.windowManager = ({ komorebi: "komorebi", glazewm: "GlazeWM", leopardwm: "LeopardWM" })[
-            output.trim()] ?? qsTr("No tiling")
-    }
-
     // Where the theme keeps the files it fetches: %LOCALAPPDATA%\YASB\data, in this widget's folder
     DataFolder {
         id: dataFolder
-    }
-
-    Process {
-        id: claudeUsage
-
-        command: [(Environment.value("SystemRoot") || "C:/Windows") + "/System32/WindowsPowerShell/v1.0/powershell.exe",
-            "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-File", dashboard.claudeScript,
-            "usage", "300000", "cached", "-CacheHome", dataFolder.file("claude-usage")]
-        format: "json"
-        interval: 300000
-        timeout: 25000
-        active: panel.visible
     }
 
     Process {

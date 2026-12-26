@@ -7,11 +7,7 @@ import Yasb.Bar
 import Yasb.Themes
 import "../FrameWelcome"
 
-// The workspaces of komorebi, GlazeWM or LeopardWM (with its GlazeWM compatibility on) as pills instead of numbers or
-// names: the workspace the monitor shows is a long pill in the accent colour, workspaces with windows are short pills
-// and empty ones are dots. Click a pill to switch to it. The active pill grows to hold the icons of its windows; click
-// an icon to focus that window. With no window manager running, the pills are Windows' virtual desktops, unless
-// that's turned off in the welcome guide's settings.
+// Windows virtual desktops with the theme's animated pills and window icons.
 Item {
     id: root
 
@@ -68,20 +64,13 @@ Item {
     font.pixelSize: theme.bar.font.pixelSize
     font.weight: theme.bar.font.weight
 
-    // komorebi's workspaces, or else GlazeWM's, or else Windows' virtual desktops, in the same shape: index, name,
-    // active, populated and icons
-    readonly property bool tiling: komorebi.connected || (glazewm?.connected ?? false)
-    readonly property bool connected: tiling || (virtualDesktops && desktops.desktops.length > 0)
-    readonly property var workspaces: komorebi.connected ? komorebi.workspaces
-        : glazewm?.connected ? glazewm.workspaces.map((workspace, index) => ({ index: index,
-            name: workspace.displayName || workspace.name, id: workspace.name, active: workspace.displayed,
-            populated: workspace.windowCount > 0, icons: workspace.icons }))
-        : desktops.desktops.map(desktop => ({ index: desktop.number - 1, name: desktop.name,
+    readonly property bool connected: virtualDesktops && desktops.desktops.length > 0
+    readonly property var workspaces: desktops.desktops.map(desktop => ({ index: desktop.number - 1, name: desktop.name,
             active: desktop.number === desktops.current, populated: desktop.populated,
             icons: desktop.number === desktops.current ? desktopIcons : [] }))
     // The icons of the windows on this screen in the desktop in view, as the window managers give them
     readonly property var desktopIcons: {
-        if (tiling || !virtualDesktops || !showAppIcons)
+        if (!virtualDesktops || !showAppIcons)
             return []
         const icons = []
         for (const app of here.apps) {
@@ -112,12 +101,7 @@ Item {
             return
         switchingTo = index
         switchTimeout.restart()
-        if (komorebi.connected)
-            komorebi.activateWorkspace(index)
-        else if (glazewm?.connected)
-            glazewm.activateWorkspace(workspaces[index].id)
-        else
-            desktops.switchTo(index + 1)
+        desktops.switchTo(index + 1)
     }
 
     onWorkspacesChanged: {
@@ -127,23 +111,6 @@ Item {
 
     SystemPalette {
         id: system
-    }
-
-    KomorebiWorkspacesModel {
-        id: komorebi
-        screenName: root.bar?.screenName ?? ""
-        appIcons: ({ enabledActive: root.showAppIcons, maxIcons: root.maxIcons, hideDuplicates: root.hideDuplicates })
-    }
-
-    // GlazeWM, or LeopardWM through the same endpoint; only without komorebi, as it retries every 4 seconds while missing
-    readonly property var glazewm: glazewmLoader.item
-    Loader {
-        id: glazewmLoader
-        active: !komorebi.connected
-        sourceComponent: GlazewmWorkspaceList {
-            screenName: root.bar?.screenName ?? ""
-            appIcons: ({ enabledActive: root.showAppIcons, maxIcons: root.maxIcons, hideDuplicates: root.hideDuplicates })
-        }
     }
 
     // Only to focus a window when its icon is clicked

@@ -127,26 +127,7 @@ Item {
         id: updates
     }
 
-    // The theme's own updates, from the addons repository through yasbc. The theme is a config addon, so updating it
-    // replaces the config folder: yasbc asks first in its terminal and backs the folder up, and YASB restarts after
-    readonly property string themeId: "ashbornxs.yasbelestia"
-    readonly property bool themeUpdate: themeCheck.output.indexOf(themeId) >= 0
-
-    Process {
-        id: themeCheck
-
-        command: ["yasbc", "addons", "update"]
-        interval: 21600000
-        timeout: 120000
-    }
-
-    // A terminal of its own, which outlives YASB while yasbc stops it to replace the files
-    Process {
-        id: themeUpdater
-
-        command: ["cmd.exe", "/k", "yasbc addons update " + utilities.themeId]
-    }
-
+    // This installation shares a runtime with Luna. Never overwrite the config via addons.
     // Windows' Snipping Tool, in its capture overlay, as Win+Shift+S
     Process {
         id: snip
@@ -547,9 +528,9 @@ Item {
                     id: updatesColumn
 
                     readonly property int shownMax: 4
-                    readonly property bool busy: updates.checking || themeCheck.running
+                    readonly property bool busy: updates.checking
                     // Everything waiting, the theme's update and a pending restart included
-                    readonly property int waiting: updates.count + (utilities.themeUpdate ? 1 : 0) + (updates.restartRequired ? 1 : 0)
+                    readonly property int waiting: updates.count + (updates.restartRequired ? 1 : 0)
                     // Closed by default: the header's count, and its arrow opens the list
                     property bool open: false
                     readonly property bool listed: open && waiting > 0
@@ -614,19 +595,9 @@ Item {
                                 enabled: !updatesColumn.busy
                                 onTapped: {
                                     updates.check("")
-                                    themeCheck.run()
                                 }
                             }
                         }
-                    }
-
-                    UpdateRow {
-                        visible: updatesColumn.listed && utilities.themeUpdate
-                        glyph: "palette"
-                        name: "yasbelestia"
-                        detail: qsTr("Replaces the config folder after a backup; YASB restarts")
-                        action: qsTr("Update")
-                        onInstall: themeUpdater.start()
                     }
 
                     UpdateRow {

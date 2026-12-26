@@ -1,7 +1,7 @@
 # YASB's configuration. Every option is explained at https://docs.yasb.dev/latest
 
-update_check: true
-theme: matugen
+update_check: false
+theme: Wallpaper
 bars:
   # A frame around the main screen from four bars sharing layouts/frame.qml: the left bar holds the widgets, the
   # other three are borders. "*" in place of primary puts it on every screen, as the welcome guide's settings do. The
@@ -19,8 +19,7 @@ bars:
     reserve_space: true
     widgets:
       top:
-        - FrameKomorebiControl
-        - FrameKomorebi
+        - FrameDesktops
         - FrameTaskbar
       center:
         - FrameActiveWindow

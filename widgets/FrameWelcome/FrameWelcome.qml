@@ -65,7 +65,7 @@ Item {
         { glyph: "partly_cloudy_day", name: qsTr("Weather & time"), detail: qsTr("Place, units, clock") },
         { glyph: "palette", name: qsTr("Colours & wallpaper"), detail: qsTr("Scheme, mode, the picker") },
         { glyph: "apps", name: qsTr("Apps & taskbar"), detail: qsTr("App bar, launcher, Windows' taskbar") },
-        { glyph: "grid_view", name: qsTr("Workspaces"), detail: qsTr("Pills, komorebi") },
+        { glyph: "grid_view", name: qsTr("Workspaces"), detail: qsTr("Windows virtual desktops") },
         { glyph: "tune", name: qsTr("General"), detail: qsTr("Screens, pop-ups, recorder") },
         { glyph: "keyboard", name: qsTr("Shortcuts"), detail: qsTr("Launcher, wallpapers, session") }
     ]
@@ -108,17 +108,10 @@ Item {
     readonly property var pageNames: [qsTr("Welcome"), qsTr("What it needs"), qsTr("Settings"),
         qsTr("Where things are"), qsTr("Extras")]
     readonly property var notes: changelog.filter(entry => entry.version > changesSince)
-    // Any one of the window managers: komorebi with whkd for its keys, GlazeWM, or LeopardWM, whose workspaces show
-    // through its GlazeWM compatibility
-    readonly property var windowManager: checks.komorebi || !(checks.glazewm || checks.leopardwm)
-        ? { name: "komorebi", detail: qsTr("Tiling and the workspaces; GlazeWM or LeopardWM work too"), ok: checks.komorebi,
-            fix: "winget install LGUG2Z.komorebi" }
-        : checks.glazewm ? { name: "GlazeWM", detail: qsTr("Tiling and the workspaces"), ok: true }
-        : { name: "LeopardWM", detail: qsTr("Tiling; turn on its GlazeWM compatibility for the workspaces"), ok: true }
     readonly property var requirements: [
-        windowManager,
-        ...(checks.komorebi ? [{ name: "whkd", detail: qsTr("komorebi's keys"), ok: checks.whkd,
-            fix: "winget install LGUG2Z.whkd" }] : []),
+        { name: "Rubik & Material Symbols Rounded", detail: qsTr("Text and icons"),
+            ok: checks.fonts || (Qt.fontFamilies().includes("Rubik") && Qt.fontFamilies().includes("Material Symbols Rounded")),
+            fix: "Install Rubik and Material Symbols Rounded" },
         { name: "matugen", detail: qsTr("Colours from the wallpaper"), ok: checks.matugen, fix: "cargo install matugen" }
     ]
     readonly property int readyCount: requirements.filter(item => item.ok).length

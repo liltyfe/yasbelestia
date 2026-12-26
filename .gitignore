@@ -9,3 +9,9 @@ widgets/amnweb.*/
 # This PC's own colour targets (see matugen/apply.ps1)
 matugen/local.ps1
 matugen/local/
+
+yasb.log.*
+*.dmp
+.env
+# Generated from the current user's wallpaper. Keep the neutral fallback in Git.
+/themes/Wallpaper.qml

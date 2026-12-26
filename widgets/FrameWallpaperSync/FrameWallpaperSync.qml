@@ -6,7 +6,7 @@ import "../FrameWelcome"
 // Keeps the theme in the wallpaper's colours, like Caelestia's dynamic scheme: wallpaper-watch.ps1 reports Windows'
 // wallpaper (which Wallpaper Engine also sets, as a picture of what it shows) as soon as it changes, and this runs
 // matugen/apply.ps1 then. The script runs matugen with the scheme and mode picked in the guide's settings (kept by ThemeSettings),
-// which writes themes/matugen.qml and recolours tacky-borders.
+// which writes the per-machine palette to themes/Wallpaper.qml.
 // It takes no room on the bar.
 Item {
     id: sync
