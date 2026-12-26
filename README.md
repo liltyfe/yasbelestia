@@ -158,8 +158,8 @@ The shortcuts change in the guide's settings, under Shortcuts, where the dashboa
 
 Press `Alt+Q` and release both keys. The switcher stays open with the previous window selected when available.
 Use `Alt+Q` again, `Tab`, the arrow keys or the mouse wheel to move the selection. Use `Page Up` and `Page Down`
-to browse pages. Press `Enter` or click a preview to switch, or press `Esc` to cancel. Minimized windows show
-their process names in place of live previews. Windows still handles `Alt+Tab`.
+to browse pages. Press `Enter` or click a preview to switch, or press `Esc` to cancel. The switcher requests
+previews for minimized windows too. If no preview is available, it shows the process name. Windows still handles `Alt+Tab`.
 
 ## 🌄 Wallpapers
 

@@ -357,11 +357,12 @@ Item {
                                 anchors.centerIn: parent
                                 width: Math.min(parent.width, parent.height * aspect)
                                 height: width / aspect
-                                hwnd: popup.visible && !popup.closing && !card.entry?.minimized ? card.entry?.hwnd ?? 0 : 0
+                                // DWM can still provide a thumbnail while the source window is minimized.
+                                hwnd: popup.visible && !popup.closing ? (card.entry?.hwnd ?? 0) : 0
                             }
 
                             Caption {
-                                visible: !preview.sourceWidth
+                                visible: preview.sourceWidth <= 0 || preview.sourceHeight <= 0
                                 anchors.centerIn: parent
                                 width: parent.width - 16
                                 horizontalAlignment: Text.AlignHCenter
