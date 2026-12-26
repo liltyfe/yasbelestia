@@ -59,7 +59,6 @@ Item {
     property real dragShift: 0
     property bool reordering: false
     // The theme's actions after ":", run through matugen/apply.ps1
-    property string themeScript: decodeURIComponent(Qt.resolvedUrl("../../matugen/apply.ps1").toString().replace("file:///", ""))
     readonly property var schemes: [
         { id: "scheme-smart", name: "Smart" }, { id: "scheme-tonal-spot", name: "Tonal" },
         { id: "scheme-vibrant", name: "Vibrant" }, { id: "scheme-expressive", name: "Expressive" },
@@ -145,12 +144,6 @@ Item {
         onTapped: launcher.toggle()
     }
 
-    Process {
-        id: applyTheme
-
-        onFailed: console.warn("Changing the scheme failed:", error)
-    }
-
     // The theme's actions matching what follows ":", as rows like Quick Launch's
     ListModel {
         id: actions
@@ -232,9 +225,7 @@ Item {
             return
         ThemeSettings.set("scheme", action.scheme)
         ThemeSettings.set("schemeMode", action.mode)
-        applyTheme.command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-            "-File", themeScript, "-Scheme", action.scheme, "-Mode", action.mode]
-        applyTheme.run()
+        ThemeSettings.applyColours("")
         close()
     }
 

@@ -297,15 +297,7 @@ Item {
     function applyScheme(newScheme: string, newMode: string) {
         ThemeSettings.set("scheme", newScheme)
         ThemeSettings.set("schemeMode", newMode)
-        applyTheme.command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
-            localPath(Qt.resolvedUrl("../../matugen/apply.ps1")), "-Scheme", newScheme, "-Mode", newMode]
-        applyTheme.run()
-    }
-
-    Process {
-        id: applyTheme
-
-        onFailed: console.warn("Changing the scheme failed:", error)
+        ThemeSettings.applyColours("")
     }
 
     Process {
@@ -1262,7 +1254,7 @@ Item {
                                         Layout.fillWidth: true
                                         visible: welcome.settingsTab === 1
                                         guide: welcome
-                                        applying: applyTheme.running
+                                        applying: ThemeSettings.colourGenerator.running
                                     }
                                     SettingsApps {
                                         Layout.fillWidth: true

@@ -201,24 +201,23 @@ and power, and an NVIDIA card's clock.
 
 ## 🎨 Colours
 
-[FrameWallpaperSync](widgets/FrameWallpaperSync/FrameWallpaperSync.qml) watches Windows' wallpaper (Wallpaper Engine
-sets it to a picture of what it shows) and runs [matugen/apply.ps1](matugen/apply.ps1):
+[FrameWallpaperSync](widgets/FrameWallpaperSync/FrameWallpaperSync.qml) follows the primary screen.
+It uses the original Windows picture or the active Wallpaper Engine project's preview. A video or animation
+keeps the same colours until the project changes. If the project has no preview, Windows supplies the picture.
 
-| Template | Writes |
-|---|---|
-| `yasb-theme.template` | `themes/matugen.qml` |
-| `tacky-colors.template` | komorebi's `border_colours` (saved and applied live) and the colour lines of `~\.config\tacky-borders\config.yaml` |
+In **Theme Settings → Colours & wallpaper**, the swatches show the frame, card, control, accent and text
+colours. Change the mode or scheme, or select **Refresh colours** to sample the current image again.
 
-Edit the templates, not their output. The scheme variant and dark/light mode are picked in the guide's settings and
-kept with the other settings. To colour more apps, add a `matugen/local.ps1`; `apply.ps1` runs it with matugen's
-path, the picture, the mode and the scheme, and git ignores it.
+[Matugen](matugen/apply.ps1) renders [the theme template](matugen/yasb-theme.template) to the local
+`themes/Wallpaper.qml`. YASB reloads the palette when it changes. The neutral `themes/matugen.qml`
+is available for the first launch.
 
 ## 🗂️ Layout
 
 ```
 config.yaml   bars and which widgets they hold
 layouts/      the frame, its shared popout and edge drawers, the bar menu
-themes/       matugen.qml, generated from the wallpaper
+themes/       Wallpaper.qml (generated) and matugen.qml (neutral fallback)
 widgets/      one folder per widget; Frame* are this theme's
 matugen/      templates and apply.ps1
 ```

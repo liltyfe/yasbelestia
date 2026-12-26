@@ -1,7 +1,6 @@
-# apply.ps1 replaces {yasb} with the root of this checkout.
-# The bar's theme is applied by YASB when the file is saved.
+# apply.ps1 fills in the checkout root and a temporary file for the generated palette.
 [config]
 
 [templates.yasb]
 input_path = '{yasb}/matugen/yasb-theme.template'
-output_path = '{yasb}/themes/Wallpaper.qml'
+output_path = '{output}'

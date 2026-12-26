@@ -1,14 +1,15 @@
 # The theme's one background helper, for as long as YASB runs. Started by FrameWallpaperSync, it starts a copy of
 # itself on its own (-Watch with YASB's process) and exits, as YASB stops what it starts when it quits, and the copy
 # must outlive YASB to give the taskbar back. The copy:
-# - writes the main screen's wallpaper to -Out, then again each time it changes. It waits on Windows' notice that
+# - writes the active colour source to -Out. Wallpaper Engine can leave the old Windows picture underneath it.
+#   Track its primary project preview while the engine is running. For local pictures, wait on Windows' notice that
 #   HKCU\Control Panel\Desktop changed. The wallpaper is asked of Windows for the screen at (0, 0): with a different
 #   wallpaper on each screen, the registry's WallPaper is one picture of all of them side by side. The registry's is
 #   the fallback, when Windows has none to give.
 # - while -State exists (FrameWelcome's taskbar.ps1 -Hide on writes it), hides Windows' taskbar again every
 #   2 seconds, as Explorer shows it again when it restarts. taskbar.ps1 wakes it when it writes or deletes the file.
 # - once YASB is gone, after a quit or a crash, gives the taskbar back through taskbar.ps1 -Hide off, and exits.
-# Between those it waits, with no CPU, and keeps as little memory as it can.
+# Check the project and file timestamps at the taskbar refresh interval without decoding the images here.
 param(
     [string]$Out,
     [string]$State,
@@ -22,6 +23,22 @@ if (-not $Watch) {
         '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Watch', $yasb, '-Out', "`"$Out`"",
         '-State', "`"$State`"")
     exit
+}
+
+function Get-EnginePreview([string]$ConfigFile) {
+    $config = [IO.File]::ReadAllText($ConfigFile) | ConvertFrom-Json -ErrorAction Stop
+    foreach ($user in $config.PSObject.Properties) {
+        $file = $user.Value.general.wallpaperconfig.selectedwallpapers.Monitor0.file
+        if (-not $file) { continue }
+        $directory = [IO.Path]::GetDirectoryName($file)
+        $project = Join-Path $directory 'project.json'
+        if (-not [IO.File]::Exists($project)) { continue }
+        $preview = ([IO.File]::ReadAllText($project) | ConvertFrom-Json -ErrorAction Stop).preview
+        if ($preview) {
+            $image = Join-Path $directory $preview
+            if ([IO.File]::Exists($image)) { return $image }
+        }
+    }
 }
 
 Add-Type @"
@@ -89,6 +106,9 @@ $arm = { [void][Native]::RegNotifyChangeKeyValue($key.Handle.DangerousGetHandle(
 # The welcome settings may not have been saved yet on a first launch.
 [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Out))
 $last = $null
+$engine = $null
+$configStamp = $null
+$preview = $null
 $woke = 0
 while ($true) {
     if ($woke -eq 0) {
@@ -96,20 +116,47 @@ while ($true) {
         $now = ''
         try { $now = [MainWallpaper]::Get() } catch {}
         if (-not $now -or -not (Test-Path -LiteralPath $now)) { $now = [string]$key.GetValue('WallPaper') }
-        if ($now -ne $last -or -not [IO.File]::Exists($Out)) {
+        [GC]::Collect()
+        [void][Native]::EmptyWorkingSet([Diagnostics.Process]::GetCurrentProcess().Handle)
+    }
+    if (-not $engine -or $engine.HasExited) {
+        $engine = Get-Process -Name wallpaper64, wallpaper32 -ErrorAction SilentlyContinue | Select-Object -First 1
+        $preview = $null
+        $configStamp = $null
+        if ($engine -and $engine.Path) {
+            $engineConfig = Join-Path ([IO.Path]::GetDirectoryName($engine.Path)) 'config.json'
+        } else {
+            $engineConfig = $null
+        }
+    }
+    if ($engineConfig -and [IO.File]::Exists($engineConfig)) {
+        $stamp = [IO.File]::GetLastWriteTimeUtc($engineConfig).Ticks
+        if ($stamp -ne $configStamp) {
             try {
-                [IO.File]::WriteAllText($Out, $now)
-                $last = $now
+                $preview = Get-EnginePreview $engineConfig
+                $configStamp = $stamp
+            } catch {
+                # The file may still be in the middle of a write. Retry on the next tick.
+            }
+        }
+    }
+    $image = if ($preview -and [IO.File]::Exists($preview)) { $preview } else { $now }
+    if ($image -and [IO.File]::Exists($image)) {
+        $modified = [IO.File]::GetLastWriteTimeUtc($image).Ticks
+        $signature = "$image|$modified"
+        if ($signature -ne $last -or -not [IO.File]::Exists($Out)) {
+            try {
+                $stateJson = @{ image = $image; modified = "$modified" } | ConvertTo-Json -Compress
+                [IO.File]::WriteAllText($Out, $stateJson)
+                $last = $signature
             } catch {
                 Write-Warning "Wallpaper state could not be saved: $($_.Exception.Message)"
             }
         }
-        [GC]::Collect()
-        [void][Native]::EmptyWorkingSet([Diagnostics.Process]::GetCurrentProcess().Handle)
     }
     $hidden = $State -and [IO.File]::Exists($State)
     if ($hidden) { [Native]::HideTaskbars() }
-    $woke = [Threading.WaitHandle]::WaitAny($events, $(if ($hidden) { 2000 } else { -1 }))
+    $woke = [Threading.WaitHandle]::WaitAny($events, 2000)
     if ($woke -eq 2) { break }
 }
 

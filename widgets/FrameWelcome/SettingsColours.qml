@@ -55,7 +55,38 @@ ColumnLayout {
         title: qsTr("Colour scheme")
         description: colours.guide.checks.matugen === false
             ? qsTr("Needs matugen: cargo install matugen")
-            : qsTr("How the colours are drawn from your wallpaper.")
+            : qsTr("Colours follow your picture or Wallpaper Engine preview.")
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+
+            Repeater {
+                model: [colours.guide.panelColor, colours.guide.cardColor, colours.guide.theme.colors.control,
+                    colours.guide.accentColor, colours.guide.textColor]
+                Rectangle {
+                    required property color modelData
+                    implicitWidth: 22
+                    implicitHeight: 22
+                    radius: 11
+                    color: modelData
+                    border.color: Qt.alpha(colours.guide.textColor, 0.25)
+                }
+            }
+            Label {
+                Layout.fillWidth: true
+                text: qsTr("Accent %1").arg(colours.guide.accentColor.toString().toUpperCase())
+                color: colours.guide.secondaryColor
+            }
+            Pill {
+                implicitHeight: 28
+                restColor: colours.guide.fieldColor
+                glyph: "refresh"
+                label: colours.applying ? qsTr("Updating…") : qsTr("Refresh colours")
+                enabled: !colours.applying && colours.guide.checks.matugen !== false
+                onClicked: ThemeSettings.applyColours("")
+            }
+        }
 
         Flow {
             Layout.fillWidth: true

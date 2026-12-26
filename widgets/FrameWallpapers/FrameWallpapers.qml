@@ -34,7 +34,6 @@ Item {
     property string playlist: "YASB"
     property string listScript: localPath(Qt.resolvedUrl("wallpaper-engine.ps1"))
     property string filesScript: localPath(Qt.resolvedUrl("wallpaper-files.ps1"))
-    property string themeScript: localPath(Qt.resolvedUrl("../../matugen/apply.ps1"))
     readonly property string screenName: bar.screenName
     // Wallpaper Engine and Windows number screens in the order Qt lists them
     readonly property int monitor: Math.max(0, screenList().findIndex(screen => screen.name === screenName))
@@ -760,7 +759,7 @@ Item {
             }
             runEngine(setter, ["-control", "openWallpaper", "-file", project], false)
             if (coversMain)
-                recolour(item.preview)
+                ThemeSettings.applyColours(item.preview)
             const now = Object.assign({}, selected)
             for (const m of targetMonitors())
                 now["Monitor" + m] = item.key
@@ -805,7 +804,7 @@ Item {
             place(path)
         }
         if (coversMain)
-            recolour(path)
+            ThemeSettings.applyColours(path)
     }
 
     // Every screen with the transition, or only this one, which Windows sets at once
@@ -814,13 +813,6 @@ Item {
             library.setWallpaper(path)
         else
             library.setWallpaperOn(path, targetIndex)
-    }
-
-    // matugen/apply.ps1 from a picture
-    function recolour(image: string) {
-        recolourer.command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", themeScript,
-            "-Scheme", ThemeSettings.scheme, "-Mode", ThemeSettings.schemeMode, "-Image", image]
-        recolourer.run()
     }
 
     // Only favourites in this source can take priority. Other sources cannot affect the draw.
@@ -1021,12 +1013,6 @@ Item {
             Qt.callLater(() => picker.wantSharp("", Qt.size(0, 0), false))
         }
         onFailed: Qt.callLater(() => picker.wantSharp("", Qt.size(0, 0), false))
-    }
-
-    Process {
-        id: recolourer
-
-        onFailed: console.warn("Recolouring failed:", error)
     }
 
     // What shows when nothing does

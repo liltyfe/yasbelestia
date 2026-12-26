@@ -39,6 +39,38 @@ QtObject {
     // The Material You scheme and dark or light mode matugen draws the wallpaper's colours with
     property string scheme: "scheme-smart"
     property string schemeMode: "dark"
+
+    // The watcher supplies the primary screen's actual picture, including an Engine project's preview.
+    readonly property string colourSourceFile: dataFolder.file("wallpaper-colours.json")
+    readonly property string colourScript: decodeURIComponent(Qt.resolvedUrl("../../matugen/apply.ps1").toString().replace("file:///", ""))
+    property string colourImage: ""
+    property var pendingColours: null
+    property Process colourGenerator: Process {
+        onFinished: Qt.callLater(() => settings.runNextPalette())
+        onFailed: {
+            console.warn("Wallpaper colours failed:", errorOutput || error)
+            Qt.callLater(() => settings.runNextPalette())
+        }
+    }
+
+    // Use the newest request if the wallpaper or scheme changes while matugen is still running.
+    function applyColours(image: string) {
+        colourImage = image || colourImage || parse(colourSourceFile).image || ""
+        const command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            "-File", colourScript, "-Scheme", scheme, "-Mode", schemeMode]
+        if (colourImage)
+            command.push("-Image", colourImage)
+        pendingColours = command
+        runNextPalette()
+    }
+
+    function runNextPalette() {
+        if (colourGenerator.running || !pendingColours)
+            return
+        colourGenerator.command = pendingColours
+        pendingColours = null
+        colourGenerator.run()
+    }
     // Where the app bar shows, the favourites and then the open apps: launcher (in the bottom panel, as the bottom
     // panel setting says) or side (under the workspaces); and whether it has the favourites, the open apps, or both
     property string appBar: "launcher"

@@ -3,11 +3,8 @@ import Yasb
 import Yasb.Bar
 import "../FrameWelcome"
 
-// Keeps the theme in the wallpaper's colours, like Caelestia's dynamic scheme: wallpaper-watch.ps1 reports Windows'
-// wallpaper (which Wallpaper Engine also sets, as a picture of what it shows) as soon as it changes, and this runs
-// matugen/apply.ps1 then. The script runs matugen with the scheme and mode picked in the guide's settings (kept by ThemeSettings),
-// which writes the per-machine palette to themes/Wallpaper.qml.
-// It takes no room on the bar.
+// Track the primary screen's local picture or Wallpaper Engine preview, even if Windows still
+// reports the previous picture. The timestamp also detects a new image written to the same path.
 Item {
     id: sync
 
@@ -15,16 +12,14 @@ Item {
     // On every screen's bar, but only the main screen's runs matugen
     readonly property bool primary: Qt.application.screens.length > 0 && Qt.application.screens[0].name === bar.screenName
 
-    property string script: decodeURIComponent(Qt.resolvedUrl("../../matugen/apply.ps1").toString().replace("file:///", ""))
-
-    property string wallpaper: ""
+    property string lastSource: ""
 
     implicitWidth: 0
     implicitHeight: 0
 
     // wallpaper-watch.ps1 writes the wallpaper here as soon as it changes, from a process of its own that outlives YASB
     // to give the taskbar back (FrameWelcome's taskbar.ps1); it also keeps the taskbar hidden while that's picked
-    readonly property string wallpaperFile: ThemeSettings.dataFolder.file("wallpaper.txt")
+    readonly property string wallpaperFile: ThemeSettings.colourSourceFile
 
     Process {
         id: watch
@@ -35,17 +30,25 @@ Item {
         onFailed: console.warn("The wallpaper watch didn't start:", error)
     }
 
-    // shortcut: reads the file every 2 seconds, as YASB has no file watch; a few bytes, on the main screen's bar only
+    // Only read the small source descriptor here. Matugen runs when its contents change.
     Timer {
         interval: 2000
         repeat: true
         running: sync.primary
-        triggeredOnStart: true
         onTriggered: {
-            const path = FileStore.read(sync.wallpaperFile).trim()
-            if (path !== "" && path !== sync.wallpaper) {
-                sync.wallpaper = path
-                generate.run()
+            const source = FileStore.read(sync.wallpaperFile)
+            if (!source || source === sync.lastSource)
+                return
+            let image
+            try {
+                image = JSON.parse(source).image
+            } catch (error) {
+                // A read during a write will be retried on the next tick.
+                return
+            }
+            if (image) {
+                ThemeSettings.applyColours(image)
+                sync.lastSource = source
             }
         }
     }
@@ -53,13 +56,5 @@ Item {
     Component.onCompleted: {
         if (primary)
             watch.run()
-    }
-
-    Process {
-        id: generate
-
-        command: ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", sync.script,
-            "-Scheme", ThemeSettings.scheme, "-Mode", ThemeSettings.schemeMode]
-        onFailed: console.warn("matugen failed:", error)
     }
 }
