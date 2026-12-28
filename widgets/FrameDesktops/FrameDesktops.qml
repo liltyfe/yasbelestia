@@ -97,15 +97,21 @@ Item {
     }
 
     function switchTo(index: int) {
-        if (index === activeIndex)
+        if (!connected || index < 0 || index >= workspaces.length || index === activeIndex)
             return
         switchingTo = index
         switchTimeout.restart()
         desktops.switchTo(index + 1)
     }
 
+    function stepDesktop(delta: int) {
+        const count = workspaces.length
+        if (count > 1 && activeIndex >= 0)
+            switchTo((activeIndex + delta + count) % count)
+    }
+
     onWorkspacesChanged: {
-        if (!connected || workspaces[switchingTo]?.active)
+        if (!connected || switchingTo >= workspaces.length || workspaces[switchingTo]?.active)
             switchingTo = -1
     }
 
@@ -115,6 +121,42 @@ Item {
 
     VirtualDesktops {
         id: desktops
+    }
+
+    // Windows desktops span all monitors. Register only once, on the primary bar.
+    readonly property bool shortcutsActive: connected && Qt.application.screens[0]?.name === bar.screenName
+    Hotkey {
+        keys: root.shortcutsActive ? ThemeSettings.previousDesktopHotkey : ""
+        onActivated: root.stepDesktop(-1)
+    }
+    Hotkey {
+        keys: root.shortcutsActive ? ThemeSettings.nextDesktopHotkey : ""
+        onActivated: root.stepDesktop(1)
+    }
+    Hotkey {
+        keys: root.shortcutsActive ? ThemeSettings.newDesktopHotkey : ""
+        onActivated: desktops.create()
+    }
+
+    // Keep the registrations stable as icons and desktop names change. Unused
+    // numbers are available to other apps until the corresponding desktop exists.
+    Instantiator {
+        model: 18
+        delegate: Hotkey {
+            required property int index
+            readonly property int number: index % 9 + 1
+            readonly property bool moveWindow: index >= 9
+            keys: root.shortcutsActive && number <= root.workspaces.length
+                ? ThemeSettings.desktopNumberKey(number, moveWindow) : ""
+            onActivated: {
+                if (!root.shortcutsActive || number > root.workspaces.length)
+                    return
+                if (!moveWindow)
+                    root.switchTo(number - 1)
+                else if (number !== desktops.current && root.switchingTo < 0)
+                    desktops.moveFrontWindowTo(number)
+            }
+        }
     }
 
     // The windows of the virtual desktop in view; Windows cloaks those of the others
@@ -299,9 +341,7 @@ Item {
             root.scrolled = 0
             // From the workspace shown as active, so each notch moves one on before the window manager has caught
             // up. Up goes to the previous workspace and down to the next, both wrapping around
-            const count = root.workspaces.length
-            if (root.activeIndex >= 0)
-                root.switchTo((root.activeIndex + (delta > 0 ? count - 1 : 1)) % count)
+            root.stepDesktop(delta > 0 ? -1 : 1)
         }
     }
 }

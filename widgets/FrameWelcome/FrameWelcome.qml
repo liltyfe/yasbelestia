@@ -67,12 +67,15 @@ Item {
         { glyph: "apps", name: qsTr("Apps & taskbar"), detail: qsTr("App bar, launcher, Windows' taskbar") },
         { glyph: "grid_view", name: qsTr("Workspaces"), detail: qsTr("Windows virtual desktops") },
         { glyph: "tune", name: qsTr("General"), detail: qsTr("Screens, pop-ups, recorder") },
-        { glyph: "keyboard", name: qsTr("Shortcuts"), detail: qsTr("Launcher, windows, wallpapers") }
+        { glyph: "keyboard", name: qsTr("Shortcuts"), detail: qsTr("Windows, desktops, wallpapers") }
     ]
     // The theme's shortcuts, each a setting in ThemeSettings
     readonly property var shortcuts: [
         { key: "launcherHotkey", name: qsTr("Launcher"), detail: qsTr("Opens the launcher, as a click on the bottom edge's middle does.") },
         { key: "windowSwitcherHotkey", name: qsTr("Window switcher"), detail: qsTr("Search open windows and switch with Enter or a click.") },
+        { key: "previousDesktopHotkey", name: qsTr("Previous desktop"), detail: qsTr("Go left, wrapping from the first desktop to the last.") },
+        { key: "nextDesktopHotkey", name: qsTr("Next desktop"), detail: qsTr("Go right, wrapping from the last desktop to the first.") },
+        { key: "newDesktopHotkey", name: qsTr("New desktop"), detail: qsTr("Create a Windows virtual desktop.") },
         { key: "wallpapersHotkey", name: qsTr("Local wallpapers"), detail: qsTr("Shows only pictures from your wallpaper folder.") },
         { key: "wallpaperEngineHotkey", name: qsTr("Wallpaper Engine"), detail: qsTr("Shows only Wallpaper Engine projects.") },
         { key: "sessionHotkey", name: qsTr("Session menu"), detail: qsTr("Lock, sign out, sleep, restart and shut down.") },

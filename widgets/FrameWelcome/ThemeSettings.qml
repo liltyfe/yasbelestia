@@ -135,11 +135,24 @@ QtObject {
     // settings bring these defaults back
     readonly property var hotkeyDefaults: ({
         launcherHotkey: "alt+space", windowSwitcherHotkey: "alt+q",
+        previousDesktopHotkey: "alt+h", nextDesktopHotkey: "alt+l", newDesktopHotkey: "alt+n",
         wallpapersHotkey: "alt+b", wallpaperEngineHotkey: "alt+w",
         sessionHotkey: "alt+shift+u", dashboardHotkey: ""
     })
     property string launcherHotkey: hotkeyDefaults.launcherHotkey
     property string windowSwitcherHotkey: hotkeyDefaults.windowSwitcherHotkey
+    property string previousDesktopHotkey: hotkeyDefaults.previousDesktopHotkey
+    property string nextDesktopHotkey: hotkeyDefaults.nextDesktopHotkey
+    property string newDesktopHotkey: hotkeyDefaults.newDesktopHotkey
+    property bool desktopNumberHotkeys: true
+
+    // Explicit assignments in Shortcuts take precedence over the numbered group.
+    function desktopNumberKey(number: int, moveWindow: bool): string {
+        if (!desktopNumberHotkeys)
+            return ""
+        const keys = (moveWindow ? "alt+shift+" : "alt+") + number
+        return Object.keys(hotkeyDefaults).some(key => settings[key] === keys) ? "" : keys
+    }
     property string wallpapersHotkey: hotkeyDefaults.wallpapersHotkey
     property string wallpaperEngineHotkey: hotkeyDefaults.wallpaperEngineHotkey
     property string sessionHotkey: hotkeyDefaults.sessionHotkey
@@ -158,6 +171,7 @@ QtObject {
         // General
         "toastTimeout", "recorder", "obsPassword",
         // Shortcuts
+        "previousDesktopHotkey", "nextDesktopHotkey", "newDesktopHotkey", "desktopNumberHotkeys",
         "launcherHotkey", "windowSwitcherHotkey", "wallpapersHotkey", "wallpaperEngineHotkey", "sessionHotkey", "dashboardHotkey",
         // Remembered, not picked in the guide
         "seenVersion", "resume", "mediaPinned"

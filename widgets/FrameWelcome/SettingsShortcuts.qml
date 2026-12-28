@@ -23,6 +23,12 @@ ColumnLayout {
 
     spacing: 8
 
+    Setting {
+        title: qsTr("Numbered desktops")
+        description: qsTr("Alt+1–9 switches to an existing desktop. Add Shift to move the active window there.")
+        key: "desktopNumberHotkeys"
+    }
+
     Repeater {
         model: shortcutsSection.guide.shortcuts
 
@@ -134,8 +140,10 @@ ColumnLayout {
         Layout.topMargin: 4
         glyph: "restart_alt"
         label: qsTr("Restore the defaults")
-        enabled: shortcutsSection.guide.shortcuts.some(item => ThemeSettings[item.key] !== ThemeSettings.hotkeyDefaults[item.key])
+        enabled: !ThemeSettings.desktopNumberHotkeys
+            || shortcutsSection.guide.shortcuts.some(item => ThemeSettings[item.key] !== ThemeSettings.hotkeyDefaults[item.key])
         onClicked: {
+            ThemeSettings.set("desktopNumberHotkeys", true)
             for (const item of shortcutsSection.guide.shortcuts)
                 ThemeSettings.set(item.key, ThemeSettings.hotkeyDefaults[item.key])
         }

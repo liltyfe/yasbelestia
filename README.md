@@ -124,11 +124,10 @@ and offers the extras. The settings come in sections:
   YASB's transition.
 - **Apps & taskbar**: where the app bar shows and what it holds, what the bottom panel opens, opening the launcher on
   hover, and Windows' taskbar, shown, hiding itself or hidden while YASB runs.
-- **Workspaces**: window icons, empty workspaces, virtual desktops without a window manager, and what komorebi starts
-  with (whkd, masir, komorebi-bar).
+- **Workspaces** controls window icons, empty workspaces and Windows virtual desktops.
 - **General**: the screens the frame is on, how long notification pop-ups stay, the screen recorder and YASB's update
   check.
-- **Shortcuts**: the launcher, the wallpapers, the session menu and the dashboard.
+- **Shortcuts** covers desktops, the launcher, window switching, wallpapers, the session menu and the dashboard.
 
 After an update it shows what changed instead. The bar menu opens the guide, its settings and the changes again.
 The settings (the colour scheme included), notes, tasks and what the theme remembers are kept in YASB's data folder,
@@ -147,12 +146,20 @@ new release, raise the one and add an entry to the other.
 | Right edge, bottom | Utilities |
 | `Alt+Space`, or a click on the bottom edge's middle | Launcher (opening on hover is in the guide's settings) |
 | `Alt+Q` | Search and switch between open windows |
+| `Alt+1` to `Alt+9` | Switch to the numbered Windows desktop |
+| `Alt+Shift+1` to `Alt+Shift+9` | Send the foreground window to that desktop |
+| `Alt+H` / `Alt+L` | Previous / next desktop, wrapping at either end |
+| `Alt+N` | Create a new Windows desktop |
 | `Alt+Shift+U` | Session menu |
 | `Alt+B` | Local pictures on the screen under the pointer |
 | `Alt+W` | Wallpaper Engine projects on the screen under the pointer |
 | Right-click a bar | Bar menu, with the welcome guide and what's new |
 
 The shortcuts change in the guide's settings, under Shortcuts, where the dashboard can have one too.
+
+Desktop numbers follow Windows Task View, including empty desktops. Only existing desktops claim number
+keys. Turn off **Numbered desktops** to release both sets of number keys to other apps. The three letter
+shortcuts can be changed or disabled separately. Desktop shortcuts are active while virtual desktops are enabled.
 
 ## 🪟 Window switcher
 
