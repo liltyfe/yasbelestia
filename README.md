@@ -9,7 +9,7 @@
 A thin frame around your screen, panels that grow out of it, and colours taken from your wallpaper.
 
 > **Windows virtual desktop fork**
-> This branch uses native Windows desktops and keeps Matugen changes inside the theme. It omits tiling manager controls, Claude usage and the in-place theme updater. The documentation below describes the upstream project.
+> This branch uses native Windows desktops. By default, the main wallpaper sets the palette and the light or dark mode for both YASB and Windows. Turn off **Sync Windows** in **Colours & wallpaper** to control Windows separately. This branch omits tiling manager controls, Claude usage and the in-place theme updater.
 >
 > To run this checkout with YASB 3, set `YASB_CONFIG_HOME` to its root. Before the first launch, run `.\matugen\apply.ps1` in PowerShell with Matugen installed, or copy `themes/matugen.qml` to `themes/Wallpaper.qml` for neutral colours. The generated palette stays local.
 
@@ -39,13 +39,13 @@ A thin frame around your screen, panels that grow out of it, and colours taken f
 - 🔊 **Status pill** – sound and microphone, network, Bluetooth (hidden without an adapter), battery and
   notifications, each with its own panel.
 - 📊 **Dashboard** – hover the top edge for an overview, media with synced lyrics ([lrclib](https://lrclib.net)),
-  performance graphs with your disks' space and health, and a wallpaper gallery. Click the weather on the
-  overview for the full forecast, then click Dashboard to go back.
+  performance graphs with your disks' space and health, and a wallpaper gallery. Choose Auto, Light or Dark
+  on the overview. Right-click the large sun or moon for the full forecast, then click Dashboard to go back.
 - 🎛️ **Right edge** – notification toasts, a volume/brightness OSD, a session menu and a utilities panel with a control
   centre like Windows' quick settings (tiles and the battery), updates (Windows, winget, Scoop and the theme),
   power mode and a Pomodoro timer.
 - 🔎 **Launcher** – `Alt+Space` or a click on the bottom edge's middle: apps with their icons, `/` files, `=` maths, `>` system
-  commands, `?` the web, and `:` the theme's actions (colour scheme, dark or light), under the app bar, with favourites
+  commands, `?` the web, and `:` the theme's actions (colour scheme and mode), under the app bar, with favourites
   you pin and your own icons if you like; the guide's settings show the search, the app bar or both.
 - 🪟 **Window switcher** – press `Alt+Q` for live previews. Type part of a window title or process name to filter the list.
 - 📅 **Agenda** – the clock's calendar keeps your events, with times, repeats, reminders and colours, shows Google's or
@@ -120,7 +120,7 @@ A welcome guide opens on the first start. It checks what the theme needs, picks 
 and offers the extras. The settings come in sections:
 
 - **Weather & time**: the place, the units and the clock.
-- **Colours & wallpaper**: dark or light, the colour scheme, where the wallpapers come from, the picker's layout and
+- **Colours & wallpaper**: automatic or fixed brightness, Windows sync, colour scheme, picture sources, picker layout and
   YASB's transition.
 - **Apps & taskbar**: where the app bar shows and what it holds, what the bottom panel opens, opening the launcher on
   hover, and Windows' taskbar, shown, hiding itself or hidden while YASB runs.
@@ -215,7 +215,13 @@ It uses the original Windows picture or the active Wallpaper Engine project's pr
 keeps the same colours until the project changes. If the project has no preview, Windows supplies the picture.
 
 In **Theme Settings → Colours & wallpaper**, the swatches show the frame, card, control, accent and text
-colours. Change the mode or scheme, or select **Refresh colours** to sample the current image again.
+colours. **Auto** uses Matugen's smart mode to choose light or dark from the same image. **Light** and
+**Dark** keep the selected brightness while the accent still follows the picture. Select **Auto** to resume
+automatic switching. Click the overview's large sun or moon to switch to a fixed mode.
+
+**Sync Windows** applies the resulting mode to Windows and supported apps after the palette succeeds.
+Turn it off to keep Windows independent. When sync is on, the control centre's dark mode tile switches
+both to a fixed mode. Select **Refresh colours** to sample the current image again.
 
 [Matugen](matugen/apply.ps1) renders [the theme template](matugen/yasb-theme.template) to the local
 `themes/Wallpaper.qml`. YASB reloads the palette when it changes. The neutral `themes/matugen.qml`

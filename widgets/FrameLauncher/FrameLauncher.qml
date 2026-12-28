@@ -58,12 +58,6 @@ Item {
     property int dragPlace: 0
     property real dragShift: 0
     property bool reordering: false
-    // The theme's actions after ":", run through matugen/apply.ps1
-    readonly property var schemes: [
-        { id: "scheme-smart", name: "Smart" }, { id: "scheme-tonal-spot", name: "Tonal" },
-        { id: "scheme-vibrant", name: "Vibrant" }, { id: "scheme-expressive", name: "Expressive" },
-        { id: "scheme-fidelity", name: "Fidelity" }, { id: "scheme-monochrome", name: "Mono" }
-    ]
     readonly property bool actionMode: field.text.startsWith(":")
     property int panelWidth: 480
     property int rowHeight: 40
@@ -154,12 +148,9 @@ Item {
         const all = ThemeSettings.schemes.map(s => ({ title: qsTr("%1 scheme").arg(s.name),
                 description: s.id === ThemeSettings.scheme ? qsTr("Current colour scheme") : qsTr("Colours from the wallpaper"),
                 iconText: "palette", scheme: s.id, mode: ThemeSettings.schemeMode }))
-            .concat([
-                { title: qsTr("Dark mode"), description: ThemeSettings.schemeMode === "dark" ? qsTr("Current mode") : "",
-                    iconText: "dark_mode", scheme: ThemeSettings.scheme, mode: "dark" },
-                { title: qsTr("Light mode"), description: ThemeSettings.schemeMode === "light" ? qsTr("Current mode") : "",
-                    iconText: "light_mode", scheme: ThemeSettings.scheme, mode: "light" }
-            ])
+            .concat(ThemeSettings.modes.map(m => ({ title: m.title,
+                description: ThemeSettings.schemeMode === m.id ? qsTr("Current mode") : "",
+                iconText: m.glyph, scheme: ThemeSettings.scheme, mode: m.id })))
         actions.clear()
         for (const action of all.filter(a => a.title.toLowerCase().includes(query)))
             actions.append({ title: action.title, description: action.description, icon: "", iconText: action.iconText,
@@ -223,9 +214,7 @@ Item {
         const action = actions.get(index)
         if (!action)
             return
-        ThemeSettings.set("scheme", action.scheme)
-        ThemeSettings.set("schemeMode", action.mode)
-        ThemeSettings.applyColours("")
+        ThemeSettings.applyScheme(action.scheme, action.mode)
         close()
     }
 

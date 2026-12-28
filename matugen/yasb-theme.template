@@ -5,6 +5,7 @@ import Yasb.Themes
 // Keep Material's foreground pairs and carry a little of the primary hue into the frame and cards.
 Theme {
     id: palette
+    readonly property bool darkPalette: {{is_dark_mode}}
 
     function tinted(base: color, amount: real): color {
         return Qt.tint(base, Qt.alpha(palette.colors.accent, amount))
@@ -30,8 +31,8 @@ Theme {
         controlPressed: palette.colors.card
         controlBorder: Qt.alpha("{{colors.outline_variant.default.hex}}", 0.5)
         accent: "{{colors.primary.default.hex}}"
-        success: "#78e278"
-        warning: "#eccf79"
+        success: palette.darkPalette ? "#78e278" : "#176832"
+        warning: palette.darkPalette ? "#eccf79" : "#835400"
         critical: "{{colors.error.default.hex}}"
     }
 

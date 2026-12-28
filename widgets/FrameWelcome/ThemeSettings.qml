@@ -36,25 +36,57 @@ QtObject {
     property string wallpaperLayout: "slices"
     // The transition YASB plays before it sets a picture: circle, circle_top, diamond, split, zoom, hyperspeed, sweep or ""
     property string wallpaperTransition: "circle"
-    // The Material You scheme and dark or light mode matugen draws the wallpaper's colours with
+    // The colour scheme and brightness are separate choices.
     property string scheme: "scheme-smart"
-    property string schemeMode: "dark"
+    property string schemeMode: "auto"
+    property bool syncWindows: true
+    readonly property WindowsTheme windowsTheme: WindowsTheme {}
+    readonly property var modes: [
+        { id: "auto", name: qsTr("Auto"), glyph: "brightness_auto", title: qsTr("Follow wallpaper") },
+        { id: "light", name: qsTr("Light"), glyph: "light_mode", title: qsTr("Light mode") },
+        { id: "dark", name: qsTr("Dark"), glyph: "dark_mode", title: qsTr("Dark mode") }
+    ]
+    readonly property var schemes: [
+        { id: "scheme-smart", name: qsTr("Smart") },
+        { id: "scheme-tonal-spot", name: qsTr("Tonal") },
+        { id: "scheme-vibrant", name: qsTr("Vibrant") },
+        { id: "scheme-expressive", name: qsTr("Expressive") },
+        { id: "scheme-fidelity", name: qsTr("Fidelity") },
+        { id: "scheme-monochrome", name: qsTr("Mono") }
+    ]
 
     // The watcher supplies the primary screen's actual picture, including an Engine project's preview.
     readonly property string colourSourceFile: dataFolder.file("wallpaper-colours.json")
     readonly property string colourScript: decodeURIComponent(Qt.resolvedUrl("../../matugen/apply.ps1").toString().replace("file:///", ""))
     property string colourImage: ""
     property var pendingColours: null
+    property bool colourFailed: false
     property Process colourGenerator: Process {
-        onFinished: Qt.callLater(() => settings.runNextPalette())
+        onFinished: code => {
+            const mode = output.trim()
+            settings.colourFailed = code !== 0 || (mode !== "dark" && mode !== "light")
+            // Ignore stale completions while the user is browsing quickly.
+            if (!settings.pendingColours && !settings.colourFailed && settings.syncWindows
+                    && settings.windowsTheme.dark !== (mode === "dark"))
+                settings.windowsTheme.setDark(mode === "dark")
+            Qt.callLater(() => settings.runNextPalette())
+        }
         onFailed: {
+            settings.colourFailed = true
             console.warn("Wallpaper colours failed:", errorOutput || error)
             Qt.callLater(() => settings.runNextPalette())
         }
     }
 
+    function applyScheme(newScheme: string, newMode: string) {
+        scheme = newScheme
+        set("schemeMode", newMode)
+        applyColours("")
+    }
+
     // Use the newest request if the wallpaper or scheme changes while matugen is still running.
     function applyColours(image: string) {
+        colourFailed = false
         colourImage = image || colourImage || parse(colourSourceFile).image || ""
         const command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
             "-File", colourScript, "-Scheme", scheme, "-Mode", schemeMode]
@@ -118,7 +150,7 @@ QtObject {
         // Weather & time
         "units", "clock",
         // Colours & wallpaper
-        "schemeMode", "scheme", "wallpaperSource", "wallpaperFolder", "wallpaperLayout", "wallpaperTransition",
+        "schemeMode", "syncWindows", "scheme", "wallpaperSource", "wallpaperFolder", "wallpaperLayout", "wallpaperTransition",
         // Apps & taskbar
         "appBar", "appBarFavorites", "appBarOpen", "bottomPanel", "launcherOnHover", "mediaWidget", "hideTaskbar", "favorites",
         // Workspaces

@@ -82,9 +82,7 @@ Item {
         id: battery
     }
 
-    WindowsTheme {
-        id: windowsTheme
-    }
+    readonly property WindowsTheme windowsTheme: ThemeSettings.windowsTheme
 
     NetworkConnections {
         id: network
@@ -453,7 +451,12 @@ Item {
                             name: qsTr("Dark mode")
                             status: windowsTheme.dark ? qsTr("On") : qsTr("Off")
                             on: windowsTheme.dark
-                            onClicked: windowsTheme.toggle()
+                            onClicked: {
+                                if (ThemeSettings.syncWindows)
+                                    ThemeSettings.applyScheme(ThemeSettings.scheme, windowsTheme.dark ? "light" : "dark")
+                                else
+                                    windowsTheme.toggle()
+                            }
                         }
                         Tile {
                             glyph: "screen_record"

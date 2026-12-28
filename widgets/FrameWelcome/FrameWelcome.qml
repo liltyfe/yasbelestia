@@ -117,14 +117,6 @@ Item {
         { name: "matugen", detail: qsTr("Colours from the wallpaper"), ok: checks.matugen, fix: "cargo install matugen" }
     ]
     readonly property int readyCount: requirements.filter(item => item.ok).length
-    readonly property var schemes: [
-        { id: "scheme-smart", name: qsTr("Smart") },
-        { id: "scheme-tonal-spot", name: qsTr("Tonal") },
-        { id: "scheme-vibrant", name: qsTr("Vibrant") },
-        { id: "scheme-expressive", name: qsTr("Expressive") },
-        { id: "scheme-fidelity", name: qsTr("Fidelity") },
-        { id: "scheme-monochrome", name: qsTr("Mono") }
-    ]
     // zone: where the panel grows out of the frame in the picture; image: a picture of it in images/
     readonly property var keys: [
         { key: qsTr("Top edge, middle"), action: qsTr("Dashboard, media, performance and wallpapers"),
@@ -294,13 +286,6 @@ Item {
             welcome.localPath(Qt.resolvedUrl("setup-check.ps1"))]
         format: "json"
         onFinished: welcome.checks = data ?? {}
-    }
-
-    // Draws the wallpaper's colours again with this Material You scheme and mode, through matugen/apply.ps1
-    function applyScheme(newScheme: string, newMode: string) {
-        ThemeSettings.set("scheme", newScheme)
-        ThemeSettings.set("schemeMode", newMode)
-        ThemeSettings.applyColours("")
     }
 
     Process {

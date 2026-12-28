@@ -9,14 +9,13 @@ import "../FrameClock"
 import "../FrameWelcome"
 import "../FrameClock/agenda.js" as Cal
 
-// The dashboard's first tab: a strip with you, the time and the weather, then the calendar with what's coming up, the
+// The dashboard's first tab: a strip with you, the time and the colour mode, then the calendar with what's coming up, the
 // system with Claude's limits, and what's playing. Dates follow Windows' language, as the calendar grid does
 ColumnLayout {
     id: page
 
     // FrameDashboard, which holds the settings and services this page reads
     required property var dashboard
-    readonly property var forecast: dashboard.services.forecast
     readonly property var power: dashboard.services.power
     readonly property var user: dashboard.services.user
     readonly property var player: dashboard.services.player
@@ -251,10 +250,10 @@ ColumnLayout {
 
     spacing: dashboard.spacing
 
-    // You, the time and the weather, the time in the middle
+    // You and the mode selector, with the clock centred between them
     Card {
         Layout.fillWidth: true
-        implicitWidth: 2 * Math.max(you.implicitWidth, weather.implicitWidth) + clock.implicitWidth + 2 * 24 + 36
+        implicitWidth: 2 * Math.max(you.implicitWidth, appearance.implicitWidth) + clock.implicitWidth + 2 * 24 + 36
         implicitHeight: 104
 
         // Your round picture in a thin accent ring, a greeting with your name, and the window manager and uptime
@@ -355,92 +354,110 @@ ColumnLayout {
             }
         }
 
-        // The weather now, today's high and low and the next hours. Click for the full forecast.
+        // Show the applied palette even if Windows sync is off or a new image is being processed.
         RowLayout {
-            id: weather
+            id: appearance
 
+            readonly property bool dark: page.dashboard.theme.colors.background.hslLightness < 0.5
             anchors.right: parent.right
             anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
+            spacing: 12
 
-            HoverHandler {
-                cursorShape: Qt.PointingHandCursor
-            }
-            TapHandler {
-                onTapped: dashboard.weatherDetails = true
+            Rectangle {
+                Layout.preferredWidth: 48
+                Layout.preferredHeight: 48
+                radius: 24
+                color: Qt.alpha(page.dashboard.accentColor, modeHover.hovered ? 0.23 : 0.13)
+
+                Text {
+                    anchors.centerIn: parent
+                    font.family: page.dashboard.iconFont.family
+                    font.pixelSize: 28
+                    text: appearance.dark ? "dark_mode" : "light_mode"
+                    color: page.dashboard.accentColor
+                    rotation: appearance.dark ? -12 : 0
+                    Behavior on rotation { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                }
+                HoverHandler {
+                    id: modeHover
+                    cursorShape: Qt.PointingHandCursor
+                }
+                ToolTip.visible: modeHover.hovered
+                ToolTip.delay: 450
+                ToolTip.text: qsTr("Click to switch modes · Right-click for weather")
+                TapHandler {
+                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                    onTapped: (point, button) => {
+                        if (button === Qt.RightButton)
+                            page.dashboard.weatherDetails = true
+                        else
+                            ThemeSettings.applyScheme(ThemeSettings.scheme, appearance.dark ? "light" : "dark")
+                    }
+                }
             }
 
-            Image {
-                Layout.preferredWidth: 44
-                Layout.preferredHeight: 44
-                source: dashboard.picture(forecast.condition)
-                sourceSize: Qt.size(44, 44)
-            }
-
-            ColumnLayout {
-                spacing: 0
+            Column {
+                spacing: 6
 
                 Label {
-                    text: forecast.ready ? forecast.values.temp : "--"
-                    font.pixelSize: 22
+                    x: 4
+                    text: ThemeSettings.colourFailed ? qsTr("Retry colours")
+                        : appearance.dark ? qsTr("Dark mode") : qsTr("Light mode")
+                    font.pixelSize: 15
                     font.weight: 600
                 }
 
-                Label {
-                    Layout.maximumWidth: 100
-                    text: forecast.ready ? forecast.values.condition_text : qsTr("No weather")
-                    color: dashboard.secondaryColor
-                    font.pixelSize: 11
-                }
+                Rectangle {
+                    width: choices.implicitWidth + 6
+                    height: 32
+                    radius: 16
+                    color: page.dashboard.theme.colors.control
 
-                Label {
-                    visible: forecast.ready
-                    text: `${forecast.values?.max_temp ?? ""} / ${forecast.values?.min_temp ?? ""}`
-                    color: dashboard.tertiaryColor
-                    font.pixelSize: 10
-                }
-            }
+                    Row {
+                        id: choices
+                        anchors.centerIn: parent
+                        spacing: 2
 
-            Divider {
-                Layout.fillHeight: true
-                Layout.topMargin: 6
-                Layout.bottomMargin: 6
-                visible: hours.count > 0
-            }
+                        Repeater {
+                            model: ThemeSettings.modes
 
-            // Every third hour after this one
-            Repeater {
-                id: hours
-
-                model: forecast.ready ? forecast.upcoming.filter((hour, index) => index > 0 && index % 3 === 0).slice(0, 3) : []
-
-                delegate: ColumnLayout {
-                    id: hour
-
-                    required property var modelData
-
-                    spacing: 1
-
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: hour.modelData.timeText
-                        color: dashboard.tertiaryColor
-                        font.pixelSize: 10
-                    }
-
-                    Image {
-                        Layout.alignment: Qt.AlignHCenter
-                        Layout.preferredWidth: 22
-                        Layout.preferredHeight: 22
-                        source: dashboard.picture(hour.modelData.condition)
-                        sourceSize: Qt.size(22, 22)
-                    }
-
-                    Label {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: hour.modelData.temperatureText
-                        font.pixelSize: 11
+                            delegate: AbstractButton {
+                                id: option
+                                required property var modelData
+                                readonly property bool automatic: modelData.id === "auto"
+                                readonly property bool selected: ThemeSettings.schemeMode === modelData.id
+                                width: automatic ? 52 : 34
+                                height: 26
+                                padding: 0
+                                hoverEnabled: true
+                                Accessible.name: modelData.title
+                                Accessible.checked: selected
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 400
+                                ToolTip.text: modelData.title
+                                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                background: Rectangle {
+                                    radius: 13
+                                    color: option.selected ? page.dashboard.accentColor
+                                        : option.hovered ? page.dashboard.theme.colors.hover : "transparent"
+                                    Behavior on color { ColorAnimation { duration: 140 } }
+                                }
+                                contentItem: Text {
+                                    text: option.automatic ? option.modelData.name : option.modelData.glyph
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    font.family: option.automatic ? page.dashboard.font.family : page.dashboard.iconFont.family
+                                    font.pixelSize: option.automatic ? 12 : 17
+                                    font.weight: option.automatic ? 600 : 400
+                                    color: option.selected ? page.dashboard.textOnAccentColor : page.dashboard.secondaryColor
+                                }
+                                onClicked: {
+                                    if (!selected || ThemeSettings.colourFailed)
+                                        ThemeSettings.applyScheme(ThemeSettings.scheme, modelData.id)
+                                }
+                            }
+                        }
                     }
                 }
             }

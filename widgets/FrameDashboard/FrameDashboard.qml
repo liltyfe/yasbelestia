@@ -58,7 +58,7 @@ Item {
     property bool use24Hour: ThemeSettings.use24Hour
     // The tab shown; it stays when the dashboard closes
     property int currentTab: 0
-    // The forecast is a detail view reached from the overview's weather card.
+    // Right-click the overview's sun or moon for the forecast.
     property bool weatherDetails: false
     // Whether the media page shows the track's whole length rather than what is left
     property bool mediaShowTotal: false

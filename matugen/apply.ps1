@@ -1,5 +1,5 @@
 # Render from the selected picture or Engine preview. The registry is a fallback for first-time setup.
-param([string]$Scheme = 'scheme-smart', [string]$Mode = 'dark', [string]$Image)
+param([string]$Scheme = 'scheme-smart', [ValidateSet('auto', 'light', 'dark')][string]$Mode = 'auto', [string]$Image)
 
 $ErrorActionPreference = 'Stop'
 $wallpaper = if ($Image) { $Image } else { (Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper }
@@ -17,13 +17,19 @@ $rendered = "$temporary.qml"
 try {
     $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'config.toml'))
     [IO.File]::WriteAllText($config, $template.Replace('{yasb}', $yasb.Replace('\', '/')).Replace('{output}', $rendered.Replace('\', '/')))
-    & $matugen image $wallpaper -c $config -m $Mode -t $Scheme --source-color-index 0
+    # Mode and scheme are independent. Ask matugen to choose brightness from the
+    # same image it uses for the palette, and return the resolved mode to YASB.
+    $brightness = if ($Mode -eq 'auto') { 'smart' } else { $Mode }
+    $json = & $matugen image $wallpaper -c $config -m $brightness -t $Scheme --source-color-index 0 -j hex
     if ($LASTEXITCODE -ne 0) { throw "matugen exited with code $LASTEXITCODE" }
+    $resolved = (($json -join "`n") | ConvertFrom-Json).mode
+    if ($resolved -notin @('light', 'dark')) { throw 'Missing resolved wallpaper mode.' }
     $palette = [IO.File]::ReadAllText($rendered)
     if ($palette -notmatch 'accent:\s*"#[a-fA-F0-9]{6}"') { throw 'Incomplete wallpaper palette.' }
     if (-not [IO.File]::Exists($target) -or [IO.File]::ReadAllText($target) -cne $palette) {
         [IO.File]::WriteAllText($target, $palette)
     }
+    Write-Output $resolved
 } finally {
     [IO.File]::Delete($config)
     [IO.File]::Delete($rendered)

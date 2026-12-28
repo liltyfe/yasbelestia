@@ -28,14 +28,13 @@ ColumnLayout {
 
     Setting {
         title: qsTr("Mode")
-        description: qsTr("Dark or light colours.")
+        description: qsTr("Auto matches the primary wallpaper or Wallpaper Engine preview.")
 
         Row {
             spacing: 6
 
             Repeater {
-                model: [{ id: "dark", name: qsTr("Dark"), glyph: "dark_mode" },
-                    { id: "light", name: qsTr("Light"), glyph: "light_mode" }]
+                model: ThemeSettings.modes
 
                 Pill {
                     required property var modelData
@@ -46,10 +45,16 @@ ColumnLayout {
                     label: modelData.name
                     filled: ThemeSettings.schemeMode === modelData.id
                     enabled: !colours.applying && colours.guide.checks.matugen !== false
-                    onClicked: if (!filled) colours.guide.applyScheme(ThemeSettings.scheme, modelData.id)
+                    onClicked: if (!filled) ThemeSettings.applyScheme(ThemeSettings.scheme, modelData.id)
                 }
             }
         }
+    }
+    Setting {
+        title: qsTr("Sync Windows")
+        description: qsTr("Apply the same light or dark mode to Windows and supported apps.")
+        key: "syncWindows"
+        onPicked: id => { if (id) ThemeSettings.applyColours("") }
     }
     Setting {
         title: qsTr("Colour scheme")
@@ -93,7 +98,7 @@ ColumnLayout {
             spacing: 6
 
             Repeater {
-                model: colours.guide.schemes
+                model: ThemeSettings.schemes
 
                 Pill {
                     required property var modelData
@@ -103,7 +108,7 @@ ColumnLayout {
                     label: modelData.name
                     filled: ThemeSettings.scheme === modelData.id
                     enabled: !colours.applying && colours.guide.checks.matugen !== false
-                    onClicked: if (!filled) colours.guide.applyScheme(modelData.id, ThemeSettings.schemeMode)
+                    onClicked: if (!filled) ThemeSettings.applyScheme(modelData.id, ThemeSettings.schemeMode)
                 }
             }
         }
